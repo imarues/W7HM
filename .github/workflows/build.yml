@@ -1,0 +1,189 @@
+name: Build Wahm Protection
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    env:
+      THEOS: /Users/runner/theos
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Dependencies
+        run: brew install ldid dpkg xz
+
+      - name: Clone Theos
+        run: |
+          git clone --recursive https://github.com/theos/theos.git $THEOS
+
+      - name: Download SDK
+        run: |
+          git clone https://github.com/theos/sdks.git /tmp/sdks
+          cp -r /tmp/sdks/iPhoneOS16.5.sdk $THEOS/sdks/
+
+      - name: Generate Embedded WAHM Media Header
+        run: |
+          set -euo pipefail
+          python3 - <<'PYMEDIA'
+          import base64
+          import hashlib
+          from pathlib import Path
+
+          video = Path("Resources/WAHM.mp4").read_bytes()
+          poster = Path("Resources/WAHMPoster.jpg").read_bytes()
+
+          video_b64 = base64.b64encode(video).decode("ascii")
+          poster_b64 = base64.b64encode(poster).decode("ascii")
+          video_sha = hashlib.sha256(video).hexdigest()
+          poster_sha = hashlib.sha256(poster).hexdigest()
+
+          def write_nsstring(f, name, encoded):
+              f.write(f"static NSString * const {name} =\n")
+              for i in range(0, len(encoded), 1800):
+                  f.write('@"' + encoded[i:i+1800] + '"\n')
+              f.write(";\n\n")
+
+          with open("WahmMedia.generated.h", "w", encoding="utf-8") as f:
+              f.write("#pragma once\n#import <Foundation/Foundation.h>\n\n")
+              write_nsstring(f, "EMBEDDED_WAHM_VIDEO_BASE64", video_b64)
+              write_nsstring(f, "EMBEDDED_WAHM_POSTER_BASE64", poster_b64)
+              f.write(f'static const char * const WAHM_VIDEO_SHA256_C = "{video_sha}";\n')
+              f.write(f'static const char * const WAHM_POSTER_SHA256_C = "{poster_sha}";\n')
+              f.write(f'static const NSUInteger WAHM_VIDEO_BYTE_COUNT = {len(video)};\n')
+              f.write(f'static const NSUInteger WAHM_POSTER_BYTE_COUNT = {len(poster)};\n')
+
+          print("Embedded WAHM.mp4 bytes:", len(video))
+          print("WAHM.mp4 SHA-256:", video_sha)
+          print("Embedded poster bytes:", len(poster))
+          print("Poster SHA-256:", poster_sha)
+          PYMEDIA
+
+          test -s WahmMedia.generated.h
+
+      - name: Build
+        run: |
+          set -euo pipefail
+          make clean all 2>&1
+
+      - name: Package dylib and guard frameworks
+        run: |
+          set -euo pipefail
+
+          OBJ=".theos/obj/debug"
+          OUT="dist"
+
+          test -f "$OBJ/Wahm.dylib"
+          test -f "$OBJ/UIRuntime.dylib"
+          test -f "$OBJ/AppSupportKit.dylib"
+
+          rm -rf "$OUT" release
+          mkdir -p "$OUT/UIRuntime.framework" "$OUT/AppSupportKit.framework" release
+
+          cp "$OBJ/Wahm.dylib" "$OUT/Wahm.dylib"
+          cp "$OBJ/UIRuntime.dylib" "$OUT/UIRuntime.framework/UIRuntime"
+          cp "$OBJ/AppSupportKit.dylib" "$OUT/AppSupportKit.framework/AppSupportKit"
+
+          install_name_tool -id "@rpath/UIRuntime.framework/UIRuntime" \
+            "$OUT/UIRuntime.framework/UIRuntime"
+          install_name_tool -id "@rpath/AppSupportKit.framework/AppSupportKit" \
+            "$OUT/AppSupportKit.framework/AppSupportKit"
+
+          cat > "$OUT/UIRuntime.framework/Info.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleDevelopmentRegion</key><string>en</string>
+            <key>CFBundleExecutable</key><string>UIRuntime</string>
+            <key>CFBundleIdentifier</key><string>com.wahm.guard.UIRuntime</string>
+            <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+            <key>CFBundleName</key><string>UIRuntime</string>
+            <key>CFBundlePackageType</key><string>FMWK</string>
+            <key>CFBundleShortVersionString</key><string>1.0</string>
+            <key>CFBundleVersion</key><string>1</string>
+            <key>CFBundleSupportedPlatforms</key>
+            <array><string>iPhoneOS</string></array>
+            <key>MinimumOSVersion</key><string>14.0</string>
+          </dict>
+          </plist>
+          PLIST
+
+          cat > "$OUT/AppSupportKit.framework/Info.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleDevelopmentRegion</key><string>en</string>
+            <key>CFBundleExecutable</key><string>AppSupportKit</string>
+            <key>CFBundleIdentifier</key><string>com.wahm.guard.AppSupportKit</string>
+            <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+            <key>CFBundleName</key><string>AppSupportKit</string>
+            <key>CFBundlePackageType</key><string>FMWK</string>
+            <key>CFBundleShortVersionString</key><string>1.0</string>
+            <key>CFBundleVersion</key><string>1</string>
+            <key>CFBundleSupportedPlatforms</key>
+            <array><string>iPhoneOS</string></array>
+            <key>MinimumOSVersion</key><string>14.0</string>
+          </dict>
+          </plist>
+          PLIST
+
+          plutil -lint "$OUT/UIRuntime.framework/Info.plist"
+          plutil -lint "$OUT/AppSupportKit.framework/Info.plist"
+
+          echo "=== Final package ==="
+          find "$OUT" -maxdepth 3 -type f -print
+
+      - name: Prepare Action ZIP and Release files
+        run: |
+          set -euo pipefail
+
+          cp dist/Wahm.dylib release/Wahm.dylib
+
+          (
+            cd dist
+            zip -qry ../release/UIRuntime.framework.zip UIRuntime.framework
+            zip -qry ../release/AppSupportKit.framework.zip AppSupportKit.framework
+            zip -qry ../Wahm-Protected.zip Wahm.dylib UIRuntime.framework AppSupportKit.framework
+          )
+
+          echo "=== Release assets ==="
+          ls -lh release
+          echo "=== Action ZIP ==="
+          ls -lh Wahm-Protected.zip
+
+      - name: Upload compressed Action artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wahm-Protected
+          path: Wahm-Protected.zip
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Publish 3 separate Release downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          TAG="build-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          TITLE="Wahm Build #${GITHUB_RUN_NUMBER}"
+
+          gh release create "$TAG" \
+            release/Wahm.dylib \
+            release/UIRuntime.framework.zip \
+            release/AppSupportKit.framework.zip \
+            --repo "${GITHUB_REPOSITORY}" \
+            --target "${GITHUB_SHA}" \
+            --title "$TITLE" \
+            --notes "Automatic successful Wahm build."
