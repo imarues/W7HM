@@ -7,6 +7,7 @@ on:
       - app-iraq
     paths:
       - '.github/workflows/build-linux.yml'
+      - 'Tweak.x'
 
 permissions:
   contents: write
@@ -46,6 +47,11 @@ jobs:
           cp -r /tmp/sdks/iPhoneOS16.5.sdk "$THEOS/sdks/"
           test -d "$THEOS/sdks/iPhoneOS16.5.sdk"
 
+      - name: Validate intro audio and video streams
+        run: |
+          command -v ffprobe >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          ffprobe -v error -show_streams -of json Resources/appipairaq.mp4 > /tmp/intro-streams.json
+          python3 -c 'import json; s=json.load(open("/tmp/intro-streams.json"))["streams"]; print([(x["codec_type"],x["codec_name"]) for x in s]); assert {"video","audio"} <= {x["codec_type"] for x in s}'
       - name: Generate Embedded APPIPAIRAQ Media Header
         run: |
           set -euo pipefail

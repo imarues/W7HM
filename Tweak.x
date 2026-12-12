@@ -55,18 +55,22 @@ __attribute__((visibility("default"))) const char *AppIpaIraqPosterFilename(void
 
 static NSURL *AppIpaIraqPreparedVideoURL(void) {
     static NSURL *preparedURL = nil;
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        NSString *path = [NSTemporaryDirectory() stringByAppendingPathComponent:@"appipairaq.mp4"];
-        NSData *videoData = [[NSData alloc] initWithBase64EncodedString:EMBEDDED_APPIPAIRAQ_VIDEO_BASE64
-                                                                options:NSDataBase64DecodingIgnoreUnknownCharacters];
-        if (videoData.length == APPIPAIRAQ_VIDEO_BYTE_COUNT) {
-            [videoData writeToFile:path options:NSDataWritingAtomic error:nil];
+    @synchronized ([NSFileManager class]) {
+        if (preparedURL && [[NSFileManager defaultManager] fileExistsAtPath:preparedURL.path]) return preparedURL;
+        NSData *data = [[NSData alloc] initWithBase64EncodedString:EMBEDDED_APPIPAIRAQ_VIDEO_BASE64 options:0];
+        NSString *filename = [NSString stringWithFormat:@"appipairaq-%s.mp4", APPIPAIRAQ_VIDEO_SHA256_C];
+        NSString *path = [NSTemporaryDirectory() stringByAppendingPathComponent:filename];
+        NSError *error = nil;
+        if (data.length == APPIPAIRAQ_VIDEO_BYTE_COUNT && [data writeToFile:path options:NSDataWritingAtomic error:&error]) {
+            [preparedURL release];
             preparedURL = [[NSURL fileURLWithPath:path] retain];
+            NSLog(@"[appipairaq] Local intro ready: %lu bytes", (unsigned long)data.length);
+        } else {
+            NSLog(@"[appipairaq] Intro write failed: %lu bytes, %@", (unsigned long)data.length, error);
         }
-        [videoData release];
-    });
-    return preparedURL;
+        [data release];
+        return preparedURL;
+    }
 }
 
 static UIImage *AppIpaIraqPreparedPosterImage(void) {
@@ -83,10 +87,11 @@ static UIImage *AppIpaIraqPreparedPosterImage(void) {
 
 @interface AppIpaIraqVideoView : UIView
 @property (nonatomic, retain) AVPlayer *player;
+@property (nonatomic, retain) AVPlayerLayer *movieLayer;
 @property (nonatomic, retain) UIImageView *posterView;
+@property (nonatomic, retain) id playbackObserver;
 @property (nonatomic, assign) BOOL started;
 @property (nonatomic, assign) BOOL finished;
-@property (nonatomic, assign) BOOL observingPlayback;
 @property (nonatomic, assign) BOOL ownsAudioSession;
 @property (nonatomic, copy) NSString *previousAudioCategory;
 @property (nonatomic, copy) NSString *previousAudioMode;
@@ -96,80 +101,132 @@ static UIImage *AppIpaIraqPreparedPosterImage(void) {
 @end
 
 @implementation AppIpaIraqVideoView
-+ (Class)layerClass { return [AVPlayerLayer class]; }
-- (AVPlayerLayer *)playerLayer { return (AVPlayerLayer *)self.layer; }
-- (instancetype)init {
-    self = [super initWithFrame:CGRectZero];
+- (instancetype)init { return [self initWithFrame:CGRectZero]; }
+- (instancetype)initWithFrame:(CGRect)frame {
+    self = [super initWithFrame:frame];
     if (!self) return nil;
     self.translatesAutoresizingMaskIntoConstraints = NO;
     self.backgroundColor = UIColor.blackColor;
     self.clipsToBounds = YES;
     self.layer.cornerRadius = 24.0;
-    UIImageView *poster = [[UIImageView alloc] initWithFrame:self.bounds];
-    poster.userInteractionEnabled = NO;
-    poster.contentMode = UIViewContentModeScaleAspectFill;
-    poster.image = AppIpaIraqPreparedPosterImage();
-    poster.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-    self.posterView = poster;
-    [self addSubview:poster];
-    [poster release];
-    NSURL *url = AppIpaIraqPreparedVideoURL();
-    if (url) {
-        AVPlayerItem *item = [AVPlayerItem playerItemWithURL:url];
-        self.player = [AVPlayer playerWithPlayerItem:item];
-        self.player.muted = NO;
-        self.player.volume = 1.0;
-        self.player.actionAtItemEnd = AVPlayerActionAtItemEndPause;
-        self.playerLayer.player = self.player;
-        self.playerLayer.videoGravity = AVLayerVideoGravityResizeAspectFill;
-        [self.playerLayer addObserver:self forKeyPath:@"readyForDisplay" options:NSKeyValueObservingOptionNew context:NULL];
-        self.observingPlayback = YES;
-        [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(videoEnded:) name:AVPlayerItemDidPlayToEndTimeNotification object:item];
-    }
+    self.userInteractionEnabled = NO;
+    self.posterView = [[[UIImageView alloc] initWithFrame:self.bounds] autorelease];
+    self.posterView.userInteractionEnabled = NO;
+    self.posterView.contentMode = UIViewContentModeScaleAspectFill;
+    self.posterView.image = AppIpaIraqPreparedPosterImage();
+    self.posterView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    self.posterView.hidden = YES;
+    [self addSubview:self.posterView];
     return self;
 }
-- (void)layoutSubviews { [super layoutSubviews]; self.posterView.frame = self.bounds; }
-- (void)startPlayback {
-    if (!self.player || self.finished) return;
-    if (!self.started) {
-        self.started = YES;
-        AVAudioSession *session = [AVAudioSession sharedInstance];
+- (void)layoutSubviews {
+    [super layoutSubviews];
+    [CATransaction begin];
+    [CATransaction setDisableActions:YES];
+    self.movieLayer.frame = self.bounds;
+    [CATransaction commit];
+    self.posterView.frame = self.bounds;
+}
+- (BOOL)preparePlayer {
+    if (self.player) return YES;
+    NSURL *url = AppIpaIraqPreparedVideoURL();
+    if (!url) return NO;
+    AVPlayerItem *item = [AVPlayerItem playerItemWithURL:url];
+    self.player = [AVPlayer playerWithPlayerItem:item];
+    self.player.muted = NO;
+    self.player.volume = 1.0;
+    self.player.automaticallyWaitsToMinimizeStalling = NO;
+    self.player.actionAtItemEnd = AVPlayerActionAtItemEndPause;
+    self.movieLayer = [AVPlayerLayer playerLayerWithPlayer:self.player];
+    self.movieLayer.videoGravity = AVLayerVideoGravityResizeAspectFill;
+    self.movieLayer.frame = self.bounds;
+    [self.layer insertSublayer:self.movieLayer atIndex:0];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(videoEnded:) name:AVPlayerItemDidPlayToEndTimeNotification object:item];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(videoFailed:) name:AVPlayerItemFailedToPlayToEndTimeNotification object:item];
+    return YES;
+}
+- (void)configureAudio {
+    AVAudioSession *session = [AVAudioSession sharedInstance];
+    if (!self.ownsAudioSession) {
         self.previousAudioCategory = session.category;
         self.previousAudioMode = session.mode;
         self.previousAudioOptions = session.categoryOptions;
-        self.ownsAudioSession = [session setCategory:AVAudioSessionCategoryPlayback mode:AVAudioSessionModeDefault options:AVAudioSessionCategoryOptionMixWithOthers error:NULL];
-        if (self.ownsAudioSession) [session setActive:YES error:NULL];
     }
-    if (self.playerLayer.readyForDisplay) self.posterView.hidden = YES;
-    [self.player play];
+    NSError *error = nil;
+    BOOL configured = [session setCategory:AVAudioSessionCategoryPlayback mode:AVAudioSessionModeDefault options:AVAudioSessionCategoryOptionMixWithOthers error:&error];
+    if (!configured) {
+        NSLog(@"[appipairaq] Audio mix setup: %@", error);
+        configured = [session setCategory:AVAudioSessionCategoryPlayback error:&error];
+    }
+    if (configured) {
+        self.ownsAudioSession = YES;
+        if (![session setActive:YES error:&error]) NSLog(@"[appipairaq] Audio activation: %@", error);
+    } else NSLog(@"[appipairaq] Audio configuration: %@", error);
+    self.player.muted = NO;
+    self.player.volume = 1.0;
+}
+- (void)startPlayback {
+    if (self.finished || !self.window) return;
+    if (![self preparePlayer]) { self.posterView.hidden = NO; return; }
+    if (!self.started) {
+        self.started = YES;
+        [self configureAudio];
+        self.posterView.hidden = YES;
+        [self.player seekToTime:kCMTimeZero toleranceBefore:kCMTimeZero toleranceAfter:kCMTimeZero];
+        __block AppIpaIraqVideoView *owner = self;
+        self.playbackObserver = [self.player addPeriodicTimeObserverForInterval:CMTimeMake(1, 10) queue:dispatch_get_main_queue() usingBlock:^(CMTime time) {
+            if (!owner || owner.finished) return;
+            if (owner.player.currentItem.status == AVPlayerItemStatusFailed) {
+                NSLog(@"[appipairaq] Video item failed: %@", owner.player.currentItem.error);
+                [owner videoFailed:nil];
+            }
+        }];
+    }
+    [self.player playImmediatelyAtRate:1.0];
+    NSLog(@"[appipairaq] Intro start/resume: status=%ld rate=%f", (long)self.player.currentItem.status, self.player.rate);
 }
 - (void)restoreAudioSession {
     if (!self.ownsAudioSession) return;
     self.ownsAudioSession = NO;
     AVAudioSession *session = [AVAudioSession sharedInstance];
-    if (self.previousAudioCategory) [session setCategory:self.previousAudioCategory mode:self.previousAudioMode ?: AVAudioSessionModeDefault options:self.previousAudioOptions error:NULL];
+    if (self.previousAudioCategory && [session.category isEqualToString:AVAudioSessionCategoryPlayback])
+        [session setCategory:self.previousAudioCategory mode:self.previousAudioMode ?: AVAudioSessionModeDefault options:self.previousAudioOptions error:NULL];
+}
+- (void)removePlaybackObserver {
+    if (self.playbackObserver && self.player) {
+        [self.player removeTimeObserver:self.playbackObserver];
+        self.playbackObserver = nil;
+    }
 }
 - (void)videoEnded:(NSNotification *)notification {
+    if (![NSThread isMainThread]) { dispatch_async(dispatch_get_main_queue(), ^{ [self videoEnded:notification]; }); return; }
+    if (self.finished) return;
     self.finished = YES;
     [self.player pause];
+    [self removePlaybackObserver];
     self.posterView.hidden = NO;
-    self.posterView.alpha = 1.0;
+    [self bringSubviewToFront:self.posterView];
     [self restoreAudioSession];
+    NSLog(@"[appipairaq] Intro completed; final frame retained");
 }
-- (void)stopPlayback { self.finished = YES; [self.player pause]; [self restoreAudioSession]; }
-- (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context {
-    if (object == self.playerLayer && [keyPath isEqualToString:@"readyForDisplay"]) {
-        if (self.started && !self.finished && self.playerLayer.readyForDisplay) self.posterView.hidden = YES;
-        return;
-    }
-    [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
+- (void)videoFailed:(NSNotification *)notification {
+    if (![NSThread isMainThread]) { dispatch_async(dispatch_get_main_queue(), ^{ [self videoFailed:notification]; }); return; }
+    NSLog(@"[appipairaq] Intro failed: %@ %@", notification.userInfo, self.player.currentItem.error);
+    [self stopPlayback];
+    self.posterView.hidden = NO;
+}
+- (void)stopPlayback {
+    self.finished = YES;
+    [self.player pause];
+    [self removePlaybackObserver];
+    [self restoreAudioSession];
 }
 - (void)dealloc {
     [[NSNotificationCenter defaultCenter] removeObserver:self];
-    if (self.observingPlayback) [self.playerLayer removeObserver:self forKeyPath:@"readyForDisplay"];
     [self stopPlayback];
-    self.playerLayer.player = nil;
-    [_player release]; [_posterView release]; [_previousAudioCategory release]; [_previousAudioMode release];
+    self.movieLayer.player = nil;
+    [_player release]; [_movieLayer release]; [_posterView release];
+    [_playbackObserver release]; [_previousAudioCategory release]; [_previousAudioMode release];
     [super dealloc];
 }
 @end
@@ -191,24 +248,56 @@ static UIImage *AppIpaIraqPreparedPosterImage(void) {
 
 // Roman inscription style (Copperplate) with safe fallbacks.
 static UIFont *AppIpaIraqRomanFont(CGFloat size, BOOL bold) {
-    NSArray *names = bold ? @[@"Copperplate-Bold", @"Baskerville-Bold", @"Georgia-Bold"]
-                          : @[@"Copperplate", @"Baskerville", @"Georgia"];
-    for (NSString *name in names) {
-        UIFont *font = [UIFont fontWithName:name size:size];
-        if (font) return font;
-    }
-    return [UIFont systemFontOfSize:size weight:(bold ? UIFontWeightBold : UIFontWeightRegular)];
+    return [UIFont systemFontOfSize:size weight:bold ? UIFontWeightSemibold : UIFontWeightRegular];
+}
+static UIFont *AppIpaIraqBookFont(CGFloat size, BOOL italic) {
+    return [UIFont systemFontOfSize:size weight:UIFontWeightRegular];
 }
 
-// Classic book serif for sentences.
-static UIFont *AppIpaIraqBookFont(CGFloat size, BOOL italic) {
-    NSArray *names = italic ? @[@"Baskerville-Italic", @"Georgia-Italic"]
-                            : @[@"Baskerville", @"Georgia"];
-    for (NSString *name in names) {
-        UIFont *font = [UIFont fontWithName:name size:size];
-        if (font) return font;
-    }
-    return [UIFont systemFontOfSize:size weight:UIFontWeightRegular];
+// Self-contained vector art: no dependency on SF Symbols versions or fonts.
+static UIImage *AppIpaIraqButtonGlyph(BOOL certificate) {
+    UIGraphicsImageRenderer *renderer = [[[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(32,32)] autorelease];
+    return [renderer imageWithActions:^(UIGraphicsImageRendererContext *ctx) {
+        UIColor *ink = [UIColor colorWithRed:0.16 green:0.19 blue:0.25 alpha:1];
+        [ink setStroke]; [ink setFill];
+        if (certificate) {
+            UIBezierPath *doc = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(5,3,19,23) cornerRadius:3];
+            doc.lineWidth = 1.9; [doc stroke];
+            UIBezierPath *lines = [UIBezierPath bezierPath];
+            [lines moveToPoint:CGPointMake(9,9)]; [lines addLineToPoint:CGPointMake(20,9)];
+            [lines moveToPoint:CGPointMake(9,13)]; [lines addLineToPoint:CGPointMake(18,13)];
+            [lines moveToPoint:CGPointMake(9,17)]; [lines addLineToPoint:CGPointMake(14,17)];
+            lines.lineWidth=1.8; lines.lineCapStyle=kCGLineCapRound; [lines stroke];
+            UIBezierPath *ribbon = [UIBezierPath bezierPath];
+            [ribbon moveToPoint:CGPointMake(18,22)]; [ribbon addLineToPoint:CGPointMake(16,30)];
+            [ribbon addLineToPoint:CGPointMake(21,27)]; [ribbon addLineToPoint:CGPointMake(26,30)];
+            [ribbon addLineToPoint:CGPointMake(24,22)]; [ribbon closePath]; [ribbon fill];
+            [[UIColor colorWithRed:0.96 green:0.97 blue:0.99 alpha:1] setFill];
+            [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(14.5,15,13,13)] fill];
+            [ink setStroke];
+            UIBezierPath *seal = [UIBezierPath bezierPathWithOvalInRect:CGRectMake(15,15.5,12,12)];
+            seal.lineWidth=1.7; [seal stroke];
+            UIBezierPath *check=[UIBezierPath bezierPath];
+            [check moveToPoint:CGPointMake(18,21)]; [check addLineToPoint:CGPointMake(20.5,23.5)]; [check addLineToPoint:CGPointMake(24,19.5)];
+            check.lineWidth=1.8; check.lineCapStyle=kCGLineCapRound; check.lineJoinStyle=kCGLineJoinRound; [check stroke];
+        } else {
+            UIBezierPath *pad=[UIBezierPath bezierPath];
+            [pad moveToPoint:CGPointMake(9,8)]; [pad addLineToPoint:CGPointMake(23,8)];
+            [pad addQuadCurveToPoint:CGPointMake(30,21) controlPoint:CGPointMake(28,8)];
+            [pad addQuadCurveToPoint:CGPointMake(24,25) controlPoint:CGPointMake(31,28)];
+            [pad addLineToPoint:CGPointMake(19,20)]; [pad addLineToPoint:CGPointMake(13,20)];
+            [pad addLineToPoint:CGPointMake(8,25)]; [pad addQuadCurveToPoint:CGPointMake(2,21) controlPoint:CGPointMake(1,28)];
+            [pad addQuadCurveToPoint:CGPointMake(9,8) controlPoint:CGPointMake(4,8)]; [pad closePath];
+            pad.lineWidth=2.0; pad.lineJoinStyle=kCGLineJoinRound; [pad stroke];
+            UIBezierPath *cross=[UIBezierPath bezierPath];
+            [cross moveToPoint:CGPointMake(6.5,15)]; [cross addLineToPoint:CGPointMake(13.5,15)];
+            [cross moveToPoint:CGPointMake(10,11.5)]; [cross addLineToPoint:CGPointMake(10,18.5)];
+            cross.lineWidth=2; cross.lineCapStyle=kCGLineCapRound; [cross stroke];
+            for (NSValue *value in @[[NSValue valueWithCGPoint:CGPointMake(22,12)], [NSValue valueWithCGPoint:CGPointMake(25,16)]]) {
+                CGPoint p=value.CGPointValue; [[UIBezierPath bezierPathWithOvalInRect:CGRectMake(p.x-1.6,p.y-1.6,3.2,3.2)] fill];
+            }
+        }
+    }];
 }
 
 // ——— ✦ ——— divider, same motif as under the crest.
@@ -732,14 +821,12 @@ static UIView *AppIpaIraqOrnamentView(void) {
         [_surface addSubview:iconContainer];
 
         _accent = [CAGradientLayer layer];
-        _accent.colors = colors;
+        _accent.colors = @[(id)[UIColor colorWithWhite:1.0 alpha:0.90].CGColor, (id)[UIColor colorWithRed:0.76 green:0.80 blue:0.87 alpha:0.72].CGColor];
         _accent.startPoint = CGPointMake(0, 0);
         _accent.endPoint = CGPointMake(1, 1);
         [iconContainer.layer insertSublayer:_accent atIndex:0];
 
-        UIImageSymbolConfiguration *cfg =
-            [UIImageSymbolConfiguration configurationWithPointSize:18 weight:UIImageSymbolWeightSemibold];
-        _iconView = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:systemIcon withConfiguration:cfg]];
+        _iconView = [[UIImageView alloc] initWithImage:AppIpaIraqButtonGlyph(![systemIcon isEqualToString:@"gamecontroller.fill"])];
         _iconView.translatesAutoresizingMaskIntoConstraints = NO;
         _iconView.tintColor = APPIPAIRAQ_OBSIDIAN(0.92);
         _iconView.contentMode = UIViewContentModeScaleAspectFit;
@@ -749,7 +836,7 @@ static UIView *AppIpaIraqOrnamentView(void) {
         _mainLabel.translatesAutoresizingMaskIntoConstraints = NO;
         _mainLabel.text = title;
         _mainLabel.textColor = APPIPAIRAQ_OBSIDIAN(1.0);
-        _mainLabel.font = AppIpaIraqRomanFont(14.5, YES);
+        _mainLabel.font = AppIpaIraqRomanFont(15, YES);
         _mainLabel.adjustsFontSizeToFitWidth = YES;
         _mainLabel.minimumScaleFactor = 0.75;
         _mainLabel.textAlignment = NSTextAlignmentRight;
@@ -759,7 +846,7 @@ static UIView *AppIpaIraqOrnamentView(void) {
         _detailLabel.translatesAutoresizingMaskIntoConstraints = NO;
         _detailLabel.text = detail;
         _detailLabel.textColor = [UIColor colorWithWhite:0.28 alpha:1.0];
-        _detailLabel.font = AppIpaIraqRomanFont(10.5, NO);
+        _detailLabel.font = [UIFont systemFontOfSize:11 weight:UIFontWeightMedium];
         _detailLabel.textAlignment = NSTextAlignmentRight;
         [_surface addSubview:_detailLabel];
 
@@ -781,8 +868,8 @@ static UIView *AppIpaIraqOrnamentView(void) {
 
             [_iconView.centerXAnchor constraintEqualToAnchor:iconContainer.centerXAnchor],
             [_iconView.centerYAnchor constraintEqualToAnchor:iconContainer.centerYAnchor],
-            [_iconView.widthAnchor constraintEqualToConstant:22],
-            [_iconView.heightAnchor constraintEqualToConstant:22],
+            [_iconView.widthAnchor constraintEqualToConstant:30],
+            [_iconView.heightAnchor constraintEqualToConstant:30],
 
             [_mainLabel.trailingAnchor constraintEqualToAnchor:iconContainer.leadingAnchor constant:-12],
             [_mainLabel.topAnchor constraintEqualToAnchor:_surface.topAnchor constant:13],
@@ -1019,6 +1106,7 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
 @property (nonatomic, copy) NSString *languageCode;
 @property (nonatomic, assign) BOOL subscribeVisited;
 @property (nonatomic, assign) BOOL awaitingTelegramReturn;
+@property (nonatomic, retain) UIView *languageOverlay;
 @end
 
 @implementation AppIpaIraqOverlayController
@@ -1045,9 +1133,9 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
 
 - (void)viewDidAppear:(BOOL)animated {
     [super viewDidAppear:animated];
-    [self.videoView startPlayback];
     [self removeHeaderCloseAffordances];
-    [self animateEntrance];
+    if (self.panel.alpha < 0.99) [self animateEntrance];
+    else [self.videoView startPlayback];
 }
 
 - (void)viewDidLayoutSubviews {
@@ -1153,7 +1241,7 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
     logoShell.layer.shadowOffset = CGSizeZero;
     [self.panel addSubview:logoShell];
 
-    self.videoView = [AppIpaIraqVideoView new];
+    self.videoView = [[[AppIpaIraqVideoView alloc] initWithFrame:CGRectZero] autorelease];
     [logoShell addSubview:self.videoView];
 
     CAGradientLayer *ringGrad = [CAGradientLayer layer];
@@ -1219,7 +1307,7 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
     self.titleLabel = [UILabel new];
     self.titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
     self.titleLabel.textColor = APPIPAIRAQ_OBSIDIAN(0.92);
-    self.titleLabel.font = AppIpaIraqRomanFont(16, YES);
+    self.titleLabel.font = AppIpaIraqRomanFont(17, YES);
     self.titleLabel.textAlignment = NSTextAlignmentCenter;
     self.titleLabel.numberOfLines = 2;
     self.titleLabel.adjustsFontSizeToFitWidth = YES;
@@ -1229,7 +1317,7 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
     self.subtitleLabel = [UILabel new];
     self.subtitleLabel.translatesAutoresizingMaskIntoConstraints = NO;
     self.subtitleLabel.textColor = [UIColor colorWithWhite:0.22 alpha:1.0];
-    self.subtitleLabel.font = AppIpaIraqBookFont(14, YES);
+    self.subtitleLabel.font = AppIpaIraqBookFont(14, NO);
     self.subtitleLabel.textAlignment = NSTextAlignmentCenter;
     self.subtitleLabel.numberOfLines = 0;
     [self.panel addSubview:self.subtitleLabel];
@@ -1431,9 +1519,6 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
 - (void)applyLanguageAnimated:(BOOL)animated {
     NSString *code = self.languageCode ?: @"ar";
     BOOL rtl = AppIpaIraqLanguageIsRTL(code);
-    UISemanticContentAttribute semantic =
-        rtl ? UISemanticContentAttributeForceRightToLeft
-            : UISemanticContentAttributeForceLeftToRight;
 
     void (^changes)(void) = ^{
         NSString *title = AppIpaIraqLocalized(code, @"title");
@@ -1451,22 +1536,24 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
         [self.thanksButton setTitle:
             AppIpaIraqLocalized(code, self.subscribeVisited ? @"thanks" : @"subscribeContinue")
                           forState:UIControlStateNormal];
+        [self.languageButton setImage:[UIImage systemImageNamed:@"globe"] forState:UIControlStateNormal];
         [self.languageButton setTitle:
-            [NSString stringWithFormat:@"🌐 %@", AppIpaIraqShortLanguageCode(code)]
+            [NSString stringWithFormat:@" %@", AppIpaIraqShortLanguageCode(code)]
                                forState:UIControlStateNormal];
 
-        self.view.semanticContentAttribute = semantic;
-        self.panel.semanticContentAttribute = semantic;
-        self.libraryButton.semanticContentAttribute = semantic;
-        self.libraryButton.surface.semanticContentAttribute = semantic;
-        self.helpButton.semanticContentAttribute = semantic;
-        self.helpButton.surface.semanticContentAttribute = semantic;
+        self.view.semanticContentAttribute = UISemanticContentAttributeForceLeftToRight;
+        self.panel.semanticContentAttribute = UISemanticContentAttributeForceLeftToRight;
+        UISemanticContentAttribute layout = rtl ? UISemanticContentAttributeForceLeftToRight : UISemanticContentAttributeForceRightToLeft;
+        self.libraryButton.semanticContentAttribute = layout;
+        self.libraryButton.surface.semanticContentAttribute = layout;
+        self.helpButton.semanticContentAttribute = layout;
+        self.helpButton.surface.semanticContentAttribute = layout;
 
-        self.libraryButton.mainLabel.textAlignment = NSTextAlignmentNatural;
-        self.libraryButton.detailLabel.textAlignment = NSTextAlignmentNatural;
-        self.helpButton.mainLabel.textAlignment = NSTextAlignmentNatural;
-        self.helpButton.detailLabel.textAlignment = NSTextAlignmentNatural;
-        self.preferenceLabel.textAlignment = NSTextAlignmentNatural;
+        self.libraryButton.mainLabel.textAlignment = rtl ? NSTextAlignmentRight : NSTextAlignmentLeft;
+        self.libraryButton.detailLabel.textAlignment = rtl ? NSTextAlignmentRight : NSTextAlignmentLeft;
+        self.helpButton.mainLabel.textAlignment = rtl ? NSTextAlignmentRight : NSTextAlignmentLeft;
+        self.helpButton.detailLabel.textAlignment = rtl ? NSTextAlignmentRight : NSTextAlignmentLeft;
+        self.preferenceLabel.textAlignment = rtl ? NSTextAlignmentRight : NSTextAlignmentLeft;
 
         self.libraryButton.chevron.image =
             [UIImage systemImageNamed:rtl ? @"chevron.left" : @"chevron.right"];
@@ -1486,51 +1573,105 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
     }
 }
 
+- (void)closeLanguagePicker {
+    [self.languageOverlay removeFromSuperview];
+    self.languageOverlay = nil;
+    self.panel.userInteractionEnabled = YES;
+}
+- (void)selectLanguageButton:(UIButton *)sender {
+    NSArray *choices = AppIpaIraqLanguageChoices();
+    NSInteger index = sender.tag - 1000;
+    if (index < 0 || index >= (NSInteger)choices.count) return;
+    NSString *code = choices[index][@"code"];
+    if (!AppIpaIraqLanguageTable()[code]) return;
+    self.languageCode = code;
+    [[NSUserDefaults standardUserDefaults] setObject:code forKey:LANGUAGE_KEY];
+    [self closeLanguagePicker];
+    [self applyLanguageAnimated:NO];
+    [self updatePrimaryCTAAnimated:NO];
+}
 - (void)showLanguagePicker {
-    NSString *code = self.languageCode ?: @"ar";
-
-    UIAlertController *sheet =
-        [UIAlertController alertControllerWithTitle:AppIpaIraqLocalized(code, @"chooseLanguage")
-                                            message:nil
-                                     preferredStyle:UIAlertControllerStyleActionSheet];
-
-    for (NSDictionary *item in AppIpaIraqLanguageChoices()) {
-        NSString *languageCode = item[@"code"];
-        NSString *name = item[@"name"];
-        BOOL selected = [languageCode isEqualToString:self.languageCode];
-
-        NSString *title = selected
-            ? [NSString stringWithFormat:@"✓ %@", name]
-            : name;
-
-        [sheet addAction:
-            [UIAlertAction actionWithTitle:title
-                                     style:UIAlertActionStyleDefault
-                                   handler:^(UIAlertAction *action) {
-                self.languageCode = languageCode;
-                [[NSUserDefaults standardUserDefaults] setObject:languageCode forKey:LANGUAGE_KEY];
-                [[NSUserDefaults standardUserDefaults] synchronize];
-                [self applyLanguageAnimated:YES];
-
-                UIImpactFeedbackGenerator *feedback =
-                    [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight];
-                [feedback impactOccurred];
-            }]];
+    if (self.languageOverlay || !self.view.window) return;
+    UIView *overlay = [[[UIView alloc] initWithFrame:self.view.bounds] autorelease];
+    overlay.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    overlay.backgroundColor = [UIColor colorWithWhite:0.0 alpha:0.52];
+    overlay.semanticContentAttribute = UISemanticContentAttributeForceLeftToRight;
+    self.languageOverlay = overlay;
+    self.panel.userInteractionEnabled = NO;
+    [self.view addSubview:overlay];
+    UIView *box = [[[UIView alloc] init] autorelease];
+    box.translatesAutoresizingMaskIntoConstraints = NO;
+    box.backgroundColor = [UIColor colorWithWhite:0.97 alpha:1.0];
+    box.layer.cornerRadius = 26;
+    box.layer.borderWidth = 1.2;
+    box.layer.borderColor = UIColor.whiteColor.CGColor;
+    box.clipsToBounds = YES;
+    [overlay addSubview:box];
+    UILabel *heading = [[[UILabel alloc] init] autorelease];
+    heading.translatesAutoresizingMaskIntoConstraints = NO;
+    heading.text = AppIpaIraqLocalized(self.languageCode ?: @"ar", @"chooseLanguage");
+    heading.font = [UIFont systemFontOfSize:20 weight:UIFontWeightSemibold];
+    heading.textColor = [UIColor colorWithWhite:0.12 alpha:1];
+    heading.textAlignment = NSTextAlignmentCenter;
+    [box addSubview:heading];
+    UIScrollView *scroll = [[[UIScrollView alloc] init] autorelease];
+    scroll.translatesAutoresizingMaskIntoConstraints = NO;
+    [box addSubview:scroll];
+    UIStackView *stack = [[[UIStackView alloc] init] autorelease];
+    stack.translatesAutoresizingMaskIntoConstraints = NO;
+    stack.axis = UILayoutConstraintAxisVertical;
+    stack.spacing = 6;
+    [scroll addSubview:stack];
+    NSArray *choices = AppIpaIraqLanguageChoices();
+    for (NSUInteger i=0;i<choices.count;i++) {
+        NSDictionary *item=choices[i];
+        BOOL selected=[item[@"code"] isEqualToString:self.languageCode];
+        UIButton *button=[UIButton buttonWithType:UIButtonTypeSystem];
+        button.tag=1000+(NSInteger)i;
+        button.titleLabel.font=[UIFont systemFontOfSize:16 weight:selected ? UIFontWeightSemibold : UIFontWeightRegular];
+        [button setTitle:[NSString stringWithFormat:@"%@  %@",item[@"name"],selected ? @"✓" : @""] forState:UIControlStateNormal];
+        [button setTitleColor:[UIColor colorWithWhite:0.12 alpha:1] forState:UIControlStateNormal];
+        button.backgroundColor=selected ? [UIColor colorWithRed:0.82 green:0.87 blue:0.94 alpha:1] : [UIColor colorWithWhite:0.90 alpha:1];
+        button.layer.cornerRadius=12;
+        [button.heightAnchor constraintEqualToConstant:43].active=YES;
+        [button addTarget:self action:@selector(selectLanguageButton:) forControlEvents:UIControlEventTouchUpInside];
+        [stack addArrangedSubview:button];
     }
-
-    [sheet addAction:
-        [UIAlertAction actionWithTitle:AppIpaIraqLocalized(code, @"cancel")
-                                 style:UIAlertActionStyleCancel
-                               handler:nil]];
-
-    UIPopoverPresentationController *popover = sheet.popoverPresentationController;
-    if (popover) {
-        popover.sourceView = self.languageButton;
-        popover.sourceRect = self.languageButton.bounds;
-        popover.permittedArrowDirections = UIPopoverArrowDirectionAny;
-    }
-
-    [self presentViewController:sheet animated:YES completion:nil];
+    UIButton *cancel=[UIButton buttonWithType:UIButtonTypeSystem];
+    cancel.translatesAutoresizingMaskIntoConstraints=NO;
+    cancel.titleLabel.font=[UIFont systemFontOfSize:16 weight:UIFontWeightSemibold];
+    [cancel setTitle:AppIpaIraqLocalized(self.languageCode ?: @"ar",@"cancel") forState:UIControlStateNormal];
+    [cancel setTitleColor:[UIColor colorWithWhite:0.2 alpha:1] forState:UIControlStateNormal];
+    [cancel addTarget:self action:@selector(closeLanguagePicker) forControlEvents:UIControlEventTouchUpInside];
+    [box addSubview:cancel];
+    NSLayoutConstraint *height=[box.heightAnchor constraintEqualToConstant:594];
+    height.priority=UILayoutPriorityDefaultHigh;
+    [NSLayoutConstraint activateConstraints:@[
+        [box.centerXAnchor constraintEqualToAnchor:overlay.centerXAnchor],
+        [box.centerYAnchor constraintEqualToAnchor:overlay.centerYAnchor],
+        [box.leadingAnchor constraintGreaterThanOrEqualToAnchor:overlay.leadingAnchor constant:24],
+        [box.trailingAnchor constraintLessThanOrEqualToAnchor:overlay.trailingAnchor constant:-24],
+        [box.widthAnchor constraintEqualToAnchor:overlay.widthAnchor multiplier:0.85],
+        [box.topAnchor constraintGreaterThanOrEqualToAnchor:overlay.safeAreaLayoutGuide.topAnchor constant:12],
+        [box.bottomAnchor constraintLessThanOrEqualToAnchor:overlay.safeAreaLayoutGuide.bottomAnchor constant:-12],
+        height,
+        [heading.topAnchor constraintEqualToAnchor:box.topAnchor constant:18],
+        [heading.leadingAnchor constraintEqualToAnchor:box.leadingAnchor constant:12],
+        [heading.trailingAnchor constraintEqualToAnchor:box.trailingAnchor constant:-12],
+        [scroll.topAnchor constraintEqualToAnchor:heading.bottomAnchor constant:14],
+        [scroll.leadingAnchor constraintEqualToAnchor:box.leadingAnchor constant:14],
+        [scroll.trailingAnchor constraintEqualToAnchor:box.trailingAnchor constant:-14],
+        [scroll.bottomAnchor constraintEqualToAnchor:cancel.topAnchor constant:-8],
+        [stack.topAnchor constraintEqualToAnchor:scroll.contentLayoutGuide.topAnchor],
+        [stack.bottomAnchor constraintEqualToAnchor:scroll.contentLayoutGuide.bottomAnchor],
+        [stack.leadingAnchor constraintEqualToAnchor:scroll.contentLayoutGuide.leadingAnchor],
+        [stack.trailingAnchor constraintEqualToAnchor:scroll.contentLayoutGuide.trailingAnchor],
+        [stack.widthAnchor constraintEqualToAnchor:scroll.frameLayoutGuide.widthAnchor],
+        [cancel.leadingAnchor constraintEqualToAnchor:box.leadingAnchor constant:12],
+        [cancel.trailingAnchor constraintEqualToAnchor:box.trailingAnchor constant:-12],
+        [cancel.bottomAnchor constraintEqualToAnchor:box.bottomAnchor constant:-10],
+        [cancel.heightAnchor constraintEqualToConstant:44]
+    ]];
 }
 
 - (void)animateEntrance {
@@ -1547,6 +1688,8 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
         self.panel.alpha = 1.0;
         self.panel.transform = CGAffineTransformIdentity;
     } completion:^(BOOL finished) {
+        if (!self.view.window) return;
+        [self.videoView startPlayback];
         [feedback impactOccurred];
 
         CAKeyframeAnimation *floatLogo =
@@ -1644,7 +1787,7 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
 
 - (void)appipairaqApplicationDidBecomeActive:(NSNotification *)notification {
     // Resume only if the initial playback has not finished.
-    [self.videoView startPlayback];
+    if (self.view.window && self.panel.alpha > 0.5) [self.videoView startPlayback];
 
     if (!self.awaitingTelegramReturn) return;
 
@@ -1688,6 +1831,7 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
 }
 
 - (void)close {
+    [self closeLanguagePicker];
     [self.videoView stopPlayback];
     [[NSUserDefaults standardUserDefaults] setBool:self.hideSwitch.on forKey:SHOW_ONCE_KEY];
     [[NSUserDefaults standardUserDefaults] synchronize];
@@ -1710,6 +1854,8 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
     [[NSNotificationCenter defaultCenter] removeObserver:self
                                                     name:UIApplicationDidBecomeActiveNotification
                                                   object:nil];
+    [self.videoView stopPlayback];
+    [_languageOverlay release];
     [super dealloc];
 }
 
@@ -1845,8 +1991,7 @@ static void showAdIfNeeded() {
 __attribute__((constructor))
 static void initialize() {
     // Decode/write the local media before the overlay is shown so APPIPAIRAQ appears instantly.
-    (void)AppIpaIraqPreparedPosterImage();
-    (void)AppIpaIraqPreparedVideoURL();
+    // Decode media lazily on the main thread when the visible overlay starts.
 
     AppIpaIraqStartIntegrityWatch();
 
