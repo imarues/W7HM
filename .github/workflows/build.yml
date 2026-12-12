@@ -1,4 +1,4 @@
-name: Build SideloadUiFix
+name: Build SideloadUiFix Standalone (macOS)
 
 on:
   workflow_dispatch:
@@ -78,43 +78,35 @@ jobs:
           set -euo pipefail
           make clean all 2>&1
 
-      - name: Package three standalone dylibs
+      - name: Package standalone dylib
         run: |
           set -euo pipefail
           OBJ=".theos/obj/debug"
-          rm -rf dist release
-          mkdir -p dist release
-          for name in SideloadUiFix UIRuntime AppSupportKit; do
-            test -s "$OBJ/$name.dylib"
-            cp "$OBJ/$name.dylib" "dist/$name.dylib"
-            install_name_tool -id "@rpath/$name.dylib" "dist/$name.dylib"
-            ldid -S "dist/$name.dylib"
-            file "dist/$name.dylib" | grep -E 'Mach-O.*(arm64|aarch64)'
-            cp "dist/$name.dylib" "release/$name.dylib"
-          done
-          (cd dist && zip -q ../release/SideloadUiFix-V5.zip SideloadUiFix.dylib UIRuntime.dylib AppSupportKit.dylib)
-          unzip -l release/SideloadUiFix-V5.zip
+          mkdir -p release
+          test -s "$OBJ/SideloadUiFix.dylib"
+          cp "$OBJ/SideloadUiFix.dylib" release/SideloadUiFix.dylib
+          install_name_tool -id "@rpath/SideloadUiFix.dylib" release/SideloadUiFix.dylib
+          ldid -S release/SideloadUiFix.dylib
+          file release/SideloadUiFix.dylib | grep -E 'Mach-O.*(arm64|aarch64)'
+          (cd release && zip -q SideloadUiFix-Standalone.zip SideloadUiFix.dylib)
 
-      - name: Upload V5 ZIP
+      - name: Upload standalone ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: SideloadUiFix-V5
-          path: release/SideloadUiFix-V5.zip
+          name: SideloadUiFix-Standalone
+          path: release/SideloadUiFix-Standalone.zip
           if-no-files-found: error
-          compression-level: 0
 
-      - name: Publish release
+      - name: Publish standalone release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          TAG="v5-mac-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          TAG="standalone-mac-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
           gh release create "$TAG" \
             release/SideloadUiFix.dylib \
-            release/UIRuntime.dylib \
-            release/AppSupportKit.dylib \
-            release/SideloadUiFix-V5.zip \
+            release/SideloadUiFix-Standalone.zip \
             --repo "${GITHUB_REPOSITORY}" \
             --target "${GITHUB_SHA}" \
-            --title "appipairaq V5 - Three dylibs" \
-            --notes "Inject all three dylibs together into the main app only. Do not mix with old framework builds."
+            --title "appipairaq - Standalone backup" \
+            --notes "Standalone main dylib. No external protection libraries required."

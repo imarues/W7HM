@@ -1902,10 +1902,7 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
 @end
 
 // ==========================================
-// AppIpaIraq mutual integrity guard
-// ==========================================
-
-#include "IntegrityGuard.h"
+// Standalone variant: no external guard dependency.
 
 // ==========================================
 // Entry Point
@@ -1956,8 +1953,7 @@ static void initialize() {
     // Decode/write the local media before the overlay is shown so APPIPAIRAQ appears instantly.
     // Decode media lazily on the main thread when the visible overlay starts.
 
-    if (!AppIraqIsMainApplication()) return;
-    AppIraqStartGuard();
+    if (![[NSBundle mainBundle].bundlePath.pathExtension isEqualToString:@"app"]) return;
 
     [[NSNotificationCenter defaultCenter]
         addObserverForName:UIWindowDidBecomeKeyNotification

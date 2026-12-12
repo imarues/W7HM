@@ -1,3 +1,3 @@
-# appipairaq V5
+# appipairaq — Standalone backup
 
-The release contains three standalone ARM64 dylibs: `SideloadUiFix.dylib`, `UIRuntime.dylib`, and `AppSupportKit.dylib`. Inject all three into the same main app. Do not mix previous framework builds or inject into extensions. Mutual verification checks loaded image identities and protected metadata. Persistent failures show an integrity warning before termination. No changes to V4 popup layout or media.
+This branch builds only `SideloadUiFix.dylib`, without external protection libraries or integrity-triggered termination. V4 layout, embedded video and audio, and language settings remain unchanged. Inject only into the main application. The protected V5 remains on `app-iraq`.
