@@ -2,6 +2,11 @@ name: Build SideloadUiFix
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - app-iraq
+    paths:
+      - '.github/workflows/build.yml'
 
 permissions:
   contents: write
