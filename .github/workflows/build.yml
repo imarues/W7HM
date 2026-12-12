@@ -1,10 +1,7 @@
-name: Build Wahm Protection
+name: Build SideloadUiFix
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
 
 permissions:
   contents: write
@@ -31,7 +28,7 @@ jobs:
           git clone https://github.com/theos/sdks.git /tmp/sdks
           cp -r /tmp/sdks/iPhoneOS16.5.sdk $THEOS/sdks/
 
-      - name: Generate Embedded WAHM Media Header
+      - name: Generate Embedded APPIPAIRAQ Media Header
         run: |
           set -euo pipefail
           python3 - <<'PYMEDIA'
@@ -39,8 +36,11 @@ jobs:
           import hashlib
           from pathlib import Path
 
-          video = Path("Resources/WAHM.mp4").read_bytes()
-          poster = Path("Resources/WAHMPoster.jpg").read_bytes()
+          video = Path("Resources/appipairaq.mp4").read_bytes()
+          poster = Path("Resources/appipairaqPoster.jpg").read_bytes()
+
+          assert hashlib.sha256(video).hexdigest() == "15d2fe586a8d96d721707ccd11052c73ff8bbf1df95e4bed31267048ac1818a8", "Incorrect intro video"
+          assert hashlib.sha256(poster).hexdigest() == "87dce86004bf5bacec71b712cc4f615eb1d6169ca817f9497cbaf2ea645a5f8b", "Incorrect last-frame poster"
 
           video_b64 = base64.b64encode(video).decode("ascii")
           poster_b64 = base64.b64encode(poster).decode("ascii")
@@ -53,22 +53,22 @@ jobs:
                   f.write('@"' + encoded[i:i+1800] + '"\n')
               f.write(";\n\n")
 
-          with open("WahmMedia.generated.h", "w", encoding="utf-8") as f:
+          with open("AppIpaIraqMedia.generated.h", "w", encoding="utf-8") as f:
               f.write("#pragma once\n#import <Foundation/Foundation.h>\n\n")
-              write_nsstring(f, "EMBEDDED_WAHM_VIDEO_BASE64", video_b64)
-              write_nsstring(f, "EMBEDDED_WAHM_POSTER_BASE64", poster_b64)
-              f.write(f'static const char * const WAHM_VIDEO_SHA256_C = "{video_sha}";\n')
-              f.write(f'static const char * const WAHM_POSTER_SHA256_C = "{poster_sha}";\n')
-              f.write(f'static const NSUInteger WAHM_VIDEO_BYTE_COUNT = {len(video)};\n')
-              f.write(f'static const NSUInteger WAHM_POSTER_BYTE_COUNT = {len(poster)};\n')
+              write_nsstring(f, "EMBEDDED_APPIPAIRAQ_VIDEO_BASE64", video_b64)
+              write_nsstring(f, "EMBEDDED_APPIPAIRAQ_POSTER_BASE64", poster_b64)
+              f.write(f'static const char * const APPIPAIRAQ_VIDEO_SHA256_C = "{video_sha}";\n')
+              f.write(f'static const char * const APPIPAIRAQ_POSTER_SHA256_C = "{poster_sha}";\n')
+              f.write(f'static const NSUInteger APPIPAIRAQ_VIDEO_BYTE_COUNT = {len(video)};\n')
+              f.write(f'static const NSUInteger APPIPAIRAQ_POSTER_BYTE_COUNT = {len(poster)};\n')
 
-          print("Embedded WAHM.mp4 bytes:", len(video))
-          print("WAHM.mp4 SHA-256:", video_sha)
+          print("Embedded appipairaq.mp4 bytes:", len(video))
+          print("appipairaq.mp4 SHA-256:", video_sha)
           print("Embedded poster bytes:", len(poster))
           print("Poster SHA-256:", poster_sha)
           PYMEDIA
 
-          test -s WahmMedia.generated.h
+          test -s AppIpaIraqMedia.generated.h
 
       - name: Build
         run: |
@@ -82,14 +82,14 @@ jobs:
           OBJ=".theos/obj/debug"
           OUT="dist"
 
-          test -f "$OBJ/Wahm.dylib"
+          test -f "$OBJ/SideloadUiFix.dylib"
           test -f "$OBJ/UIRuntime.dylib"
           test -f "$OBJ/AppSupportKit.dylib"
 
           rm -rf "$OUT" release
           mkdir -p "$OUT/UIRuntime.framework" "$OUT/AppSupportKit.framework" release
 
-          cp "$OBJ/Wahm.dylib" "$OUT/Wahm.dylib"
+          cp "$OBJ/SideloadUiFix.dylib" "$OUT/SideloadUiFix.dylib"
           cp "$OBJ/UIRuntime.dylib" "$OUT/UIRuntime.framework/UIRuntime"
           cp "$OBJ/AppSupportKit.dylib" "$OUT/AppSupportKit.framework/AppSupportKit"
 
@@ -105,7 +105,7 @@ jobs:
           <dict>
             <key>CFBundleDevelopmentRegion</key><string>en</string>
             <key>CFBundleExecutable</key><string>UIRuntime</string>
-            <key>CFBundleIdentifier</key><string>com.wahm.guard.UIRuntime</string>
+            <key>CFBundleIdentifier</key><string>com.appipairaq.guard.UIRuntime</string>
             <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
             <key>CFBundleName</key><string>UIRuntime</string>
             <key>CFBundlePackageType</key><string>FMWK</string>
@@ -125,7 +125,7 @@ jobs:
           <dict>
             <key>CFBundleDevelopmentRegion</key><string>en</string>
             <key>CFBundleExecutable</key><string>AppSupportKit</string>
-            <key>CFBundleIdentifier</key><string>com.wahm.guard.AppSupportKit</string>
+            <key>CFBundleIdentifier</key><string>com.appipairaq.guard.AppSupportKit</string>
             <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
             <key>CFBundleName</key><string>AppSupportKit</string>
             <key>CFBundlePackageType</key><string>FMWK</string>
@@ -148,25 +148,25 @@ jobs:
         run: |
           set -euo pipefail
 
-          cp dist/Wahm.dylib release/Wahm.dylib
+          cp dist/SideloadUiFix.dylib release/SideloadUiFix.dylib
 
           (
             cd dist
             zip -qry ../release/UIRuntime.framework.zip UIRuntime.framework
             zip -qry ../release/AppSupportKit.framework.zip AppSupportKit.framework
-            zip -qry ../Wahm-Protected.zip Wahm.dylib UIRuntime.framework AppSupportKit.framework
+            zip -qry ../SideloadUiFix-Protected.zip SideloadUiFix.dylib UIRuntime.framework AppSupportKit.framework
           )
 
           echo "=== Release assets ==="
           ls -lh release
           echo "=== Action ZIP ==="
-          ls -lh Wahm-Protected.zip
+          ls -lh SideloadUiFix-Protected.zip
 
       - name: Upload compressed Action artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Wahm-Protected
-          path: Wahm-Protected.zip
+          name: SideloadUiFix-Protected
+          path: SideloadUiFix-Protected.zip
           if-no-files-found: error
           compression-level: 0
 
@@ -177,13 +177,13 @@ jobs:
           set -euo pipefail
 
           TAG="build-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
-          TITLE="Wahm Build #${GITHUB_RUN_NUMBER}"
+          TITLE="appipairaq Build #${GITHUB_RUN_NUMBER}"
 
           gh release create "$TAG" \
-            release/Wahm.dylib \
+            release/SideloadUiFix.dylib \
             release/UIRuntime.framework.zip \
             release/AppSupportKit.framework.zip \
             --repo "${GITHUB_REPOSITORY}" \
             --target "${GITHUB_SHA}" \
             --title "$TITLE" \
-            --notes "Automatic successful Wahm build."
+            --notes "Automatic successful appipairaq build."

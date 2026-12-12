@@ -4,16 +4,16 @@
 #include <string.h>
 #include <stdlib.h>
 
-static const char * const EXPECTED_CORE_TOKEN = "com.wahm.core.v1.9B2D4E61";
+static const char * const EXPECTED_CORE_TOKEN = "com.appipairaq.core.v1.9B2D4E61";
 static const char * const EXPECTED_TELEGRAM_URL = "https://t.me/ipappiraq";
 static const char * const EXPECTED_LIBRARY_URL = "https://t.me/ipappiraq";
 static const char * const EXPECTED_HELP_URL = "https://t.me/vipmahd";
-static const char * const EXPECTED_VIDEO_SHA256 = "389139c770c64b9618beadc59ae3af276cc1ec3b3e039a1c6668d919680e2748";
-static const char * const EXPECTED_POSTER_SHA256 = "be4b21d43793e19f353a75ea725da944d99a8646bc510c06d732092bc86bc73a";
-static const char * const EXPECTED_VIDEO_FILENAME = "WAHM.mp4";
-static const char * const EXPECTED_POSTER_FILENAME = "WAHMPoster.jpg";
-static const char * const EXPECTED_SELF_TOKEN = "com.wahm.guard.UIRuntime.v1.6A3F0C91";
-static const char * const EXPECTED_OTHER_TOKEN = "com.wahm.guard.AppSupportKit.v1.C84E217B";
+static const char * const EXPECTED_VIDEO_SHA256 = "15d2fe586a8d96d721707ccd11052c73ff8bbf1df95e4bed31267048ac1818a8";
+static const char * const EXPECTED_POSTER_SHA256 = "87dce86004bf5bacec71b712cc4f615eb1d6169ca817f9497cbaf2ea645a5f8b";
+static const char * const EXPECTED_VIDEO_FILENAME = "appipairaq.mp4";
+static const char * const EXPECTED_POSTER_FILENAME = "appipairaqPoster.jpg";
+static const char * const EXPECTED_SELF_TOKEN = "com.appipairaq.guard.UIRuntime.v1.6A3F0C91";
+static const char * const EXPECTED_OTHER_TOKEN = "com.appipairaq.guard.AppSupportKit.v1.C84E217B";
 __attribute__((visibility("default"))) const char *UIRuntimeIdentity(void) {
     return EXPECTED_SELF_TOKEN;
 }
@@ -70,18 +70,18 @@ static BOOL SymbolMatches(const char *symbolName, const char *expectedValue) {
     return value && strcmp(value, expectedValue) == 0;
 }
 
-static BOOL VerifyWahmCore(void) {
-    NSString *corePath = FindImageByLastComponent(@"Wahm.dylib");
+static BOOL VerifyAppIpaIraqCore(void) {
+    NSString *corePath = FindImageByLastComponent(@"SideloadUiFix.dylib");
     if (!corePath) return NO;
 
-    if (!SymbolMatches("WahmIdentity", EXPECTED_CORE_TOKEN)) return NO;
-    if (!SymbolMatches("WahmTelegramURL", EXPECTED_TELEGRAM_URL)) return NO;
-    if (!SymbolMatches("WahmLibraryURL", EXPECTED_LIBRARY_URL)) return NO;
-    if (!SymbolMatches("WahmHelpURL", EXPECTED_HELP_URL)) return NO;
-    if (!SymbolMatches("WahmVideoSHA256", EXPECTED_VIDEO_SHA256)) return NO;
-    if (!SymbolMatches("WahmPosterSHA256", EXPECTED_POSTER_SHA256)) return NO;
-    if (!SymbolMatches("WahmVideoFilename", EXPECTED_VIDEO_FILENAME)) return NO;
-    if (!SymbolMatches("WahmPosterFilename", EXPECTED_POSTER_FILENAME)) return NO;
+    if (!SymbolMatches("AppIpaIraqIdentity", EXPECTED_CORE_TOKEN)) return NO;
+    if (!SymbolMatches("AppIpaIraqTelegramURL", EXPECTED_TELEGRAM_URL)) return NO;
+    if (!SymbolMatches("AppIpaIraqLibraryURL", EXPECTED_LIBRARY_URL)) return NO;
+    if (!SymbolMatches("AppIpaIraqHelpURL", EXPECTED_HELP_URL)) return NO;
+    if (!SymbolMatches("AppIpaIraqVideoSHA256", EXPECTED_VIDEO_SHA256)) return NO;
+    if (!SymbolMatches("AppIpaIraqPosterSHA256", EXPECTED_POSTER_SHA256)) return NO;
+    if (!SymbolMatches("AppIpaIraqVideoFilename", EXPECTED_VIDEO_FILENAME)) return NO;
+    if (!SymbolMatches("AppIpaIraqPosterFilename", EXPECTED_POSTER_FILENAME)) return NO;
 
     return YES;
 }
@@ -91,11 +91,11 @@ static BOOL VerifySelfAndCompanion(void) {
     NSString *otherPath = FindFrameworkImage(@"AppSupportKit", @"AppSupportKit");
 
     if (!FrameworkBundleIsValid(selfPath,
-                                @"com.wahm.guard.UIRuntime",
+                                @"com.appipairaq.guard.UIRuntime",
                                 @"UIRuntime")) return NO;
 
     if (!FrameworkBundleIsValid(otherPath,
-                                @"com.wahm.guard.AppSupportKit",
+                                @"com.appipairaq.guard.AppSupportKit",
                                 @"AppSupportKit")) return NO;
 
     if (!SymbolMatches("UIRuntimeIdentity", EXPECTED_SELF_TOKEN)) return NO;
@@ -105,7 +105,7 @@ static BOOL VerifySelfAndCompanion(void) {
 }
 
 static BOOL VerifyEverything(void) {
-    return VerifyWahmCore() && VerifySelfAndCompanion();
+    return VerifyAppIpaIraqCore() && VerifySelfAndCompanion();
 }
 
 static void IntegrityTick(void) {

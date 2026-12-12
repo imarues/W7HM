@@ -5,62 +5,62 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
-#include "WahmMedia.generated.h"
+#include "AppIpaIraqMedia.generated.h"
 
-#define SHOW_ONCE_KEY @"Wahm_ModernIntro_Shown_v3"
-#define LANGUAGE_KEY @"Wahm_SelectedLanguage_v1"
-#define SUBSCRIBE_VISITED_KEY @"Wahm_SubscribeChannel_Visited_v1"
+#define SHOW_ONCE_KEY @"AppIpaIraq_ModernIntro_Shown_v3"
+#define LANGUAGE_KEY @"AppIpaIraq_SelectedLanguage_v1"
+#define SUBSCRIBE_VISITED_KEY @"AppIpaIraq_SubscribeChannel_Visited_v1"
 
-static const char * const WAHM_CORE_TOKEN = "com.wahm.core.v1.9B2D4E61";
-static const char * const WAHM_TELEGRAM_URL_C = "https://t.me/ipappiraq";
-static const char * const WAHM_LIBRARY_URL_C = "https://t.me/ipappiraq";
-static const char * const WAHM_HELP_URL_C = "https://t.me/vipmahd";
-static const char * const WAHM_VIDEO_FILENAME_C = "WAHM.mp4";
-static const char * const WAHM_POSTER_FILENAME_C = "WAHMPoster.jpg";
+static const char * const APPIPAIRAQ_CORE_TOKEN = "com.appipairaq.core.v1.9B2D4E61";
+static const char * const APPIPAIRAQ_TELEGRAM_URL_C = "https://t.me/ipappiraq";
+static const char * const APPIPAIRAQ_LIBRARY_URL_C = "https://t.me/ipappiraq";
+static const char * const APPIPAIRAQ_HELP_URL_C = "https://t.me/vipmahd";
+static const char * const APPIPAIRAQ_VIDEO_FILENAME_C = "appipairaq.mp4";
+static const char * const APPIPAIRAQ_POSTER_FILENAME_C = "appipairaqPoster.jpg";
 
-#define TELEGRAM_URL [NSString stringWithUTF8String:WAHM_TELEGRAM_URL_C]
-#define LIBRARY_URL  [NSString stringWithUTF8String:WAHM_LIBRARY_URL_C]
-#define HELP_URL     [NSString stringWithUTF8String:WAHM_HELP_URL_C]
-__attribute__((visibility("default"))) const char *WahmIdentity(void) {
-    return WAHM_CORE_TOKEN;
+#define TELEGRAM_URL [NSString stringWithUTF8String:APPIPAIRAQ_TELEGRAM_URL_C]
+#define LIBRARY_URL  [NSString stringWithUTF8String:APPIPAIRAQ_LIBRARY_URL_C]
+#define HELP_URL     [NSString stringWithUTF8String:APPIPAIRAQ_HELP_URL_C]
+__attribute__((visibility("default"))) const char *AppIpaIraqIdentity(void) {
+    return APPIPAIRAQ_CORE_TOKEN;
 }
 
-__attribute__((visibility("default"))) const char *WahmTelegramURL(void) {
-    return WAHM_TELEGRAM_URL_C;
+__attribute__((visibility("default"))) const char *AppIpaIraqTelegramURL(void) {
+    return APPIPAIRAQ_TELEGRAM_URL_C;
 }
 
-__attribute__((visibility("default"))) const char *WahmLibraryURL(void) {
-    return WAHM_LIBRARY_URL_C;
+__attribute__((visibility("default"))) const char *AppIpaIraqLibraryURL(void) {
+    return APPIPAIRAQ_LIBRARY_URL_C;
 }
 
-__attribute__((visibility("default"))) const char *WahmHelpURL(void) {
-    return WAHM_HELP_URL_C;
+__attribute__((visibility("default"))) const char *AppIpaIraqHelpURL(void) {
+    return APPIPAIRAQ_HELP_URL_C;
 }
 
-__attribute__((visibility("default"))) const char *WahmVideoSHA256(void) {
-    return WAHM_VIDEO_SHA256_C;
+__attribute__((visibility("default"))) const char *AppIpaIraqVideoSHA256(void) {
+    return APPIPAIRAQ_VIDEO_SHA256_C;
 }
 
-__attribute__((visibility("default"))) const char *WahmPosterSHA256(void) {
-    return WAHM_POSTER_SHA256_C;
+__attribute__((visibility("default"))) const char *AppIpaIraqPosterSHA256(void) {
+    return APPIPAIRAQ_POSTER_SHA256_C;
 }
 
-__attribute__((visibility("default"))) const char *WahmVideoFilename(void) {
-    return WAHM_VIDEO_FILENAME_C;
+__attribute__((visibility("default"))) const char *AppIpaIraqVideoFilename(void) {
+    return APPIPAIRAQ_VIDEO_FILENAME_C;
 }
 
-__attribute__((visibility("default"))) const char *WahmPosterFilename(void) {
-    return WAHM_POSTER_FILENAME_C;
+__attribute__((visibility("default"))) const char *AppIpaIraqPosterFilename(void) {
+    return APPIPAIRAQ_POSTER_FILENAME_C;
 }
 
-static NSURL *WahmPreparedVideoURL(void) {
+static NSURL *AppIpaIraqPreparedVideoURL(void) {
     static NSURL *preparedURL = nil;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-        NSString *path = [NSTemporaryDirectory() stringByAppendingPathComponent:@"WAHM.mp4"];
-        NSData *videoData = [[NSData alloc] initWithBase64EncodedString:EMBEDDED_WAHM_VIDEO_BASE64
+        NSString *path = [NSTemporaryDirectory() stringByAppendingPathComponent:@"appipairaq.mp4"];
+        NSData *videoData = [[NSData alloc] initWithBase64EncodedString:EMBEDDED_APPIPAIRAQ_VIDEO_BASE64
                                                                 options:NSDataBase64DecodingIgnoreUnknownCharacters];
-        if (videoData.length == WAHM_VIDEO_BYTE_COUNT) {
+        if (videoData.length == APPIPAIRAQ_VIDEO_BYTE_COUNT) {
             [videoData writeToFile:path options:NSDataWritingAtomic error:nil];
             preparedURL = [[NSURL fileURLWithPath:path] retain];
         }
@@ -69,11 +69,11 @@ static NSURL *WahmPreparedVideoURL(void) {
     return preparedURL;
 }
 
-static UIImage *WahmPreparedPosterImage(void) {
+static UIImage *AppIpaIraqPreparedPosterImage(void) {
     static UIImage *poster = nil;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-        NSData *posterData = [[NSData alloc] initWithBase64EncodedString:EMBEDDED_WAHM_POSTER_BASE64
+        NSData *posterData = [[NSData alloc] initWithBase64EncodedString:EMBEDDED_APPIPAIRAQ_POSTER_BASE64
                                                                  options:NSDataBase64DecodingIgnoreUnknownCharacters];
         poster = [[UIImage imageWithData:posterData scale:[UIScreen mainScreen].scale] retain];
         [posterData release];
@@ -81,146 +81,110 @@ static UIImage *WahmPreparedPosterImage(void) {
     return poster;
 }
 
-@interface WahmVideoView : UIView
-@property (nonatomic, strong) AVQueuePlayer *player;
-@property (nonatomic, strong) AVPlayerLooper *looper;
-@property (nonatomic, strong) UIImageView *posterView;
+@interface AppIpaIraqVideoView : UIView
+@property (nonatomic, retain) AVPlayer *player;
+@property (nonatomic, retain) UIImageView *posterView;
+@property (nonatomic, assign) BOOL started;
+@property (nonatomic, assign) BOOL finished;
 @property (nonatomic, assign) BOOL observingPlayback;
+@property (nonatomic, assign) BOOL ownsAudioSession;
+@property (nonatomic, copy) NSString *previousAudioCategory;
+@property (nonatomic, copy) NSString *previousAudioMode;
+@property (nonatomic, assign) AVAudioSessionCategoryOptions previousAudioOptions;
 - (void)startPlayback;
+- (void)stopPlayback;
 @end
-
-@implementation WahmVideoView
-
-+ (Class)layerClass {
-    return [AVPlayerLayer class];
-}
-
-- (AVPlayerLayer *)playerLayer {
-    return (AVPlayerLayer *)self.layer;
-}
-
+@implementation AppIpaIraqVideoView
++ (Class)layerClass { return [AVPlayerLayer class]; }
+- (AVPlayerLayer *)playerLayer { return (AVPlayerLayer *)self.layer; }
 - (instancetype)init {
     self = [super initWithFrame:CGRectZero];
-    if (self) {
-        self.translatesAutoresizingMaskIntoConstraints = NO;
-        self.backgroundColor = UIColor.blackColor;
-        self.clipsToBounds = YES;
-        self.layer.cornerRadius = 24.0;
-
-        self.posterView = [UIImageView new];
-        self.posterView.userInteractionEnabled = NO;
-        self.posterView.contentMode = UIViewContentModeScaleAspectFill;
-        self.posterView.image = WahmPreparedPosterImage();
-        self.posterView.frame = self.bounds;
-        self.posterView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-        [self addSubview:self.posterView];
-
-        NSURL *url = WahmPreparedVideoURL();
-        if (url) {
-            AVURLAsset *asset = [AVURLAsset URLAssetWithURL:url options:@{AVURLAssetPreferPreciseDurationAndTimingKey: @YES}];
-            AVPlayerItem *templateItem = [AVPlayerItem playerItemWithAsset:asset];
-            self.player = [AVQueuePlayer queuePlayerWithItems:@[]];
-            self.player.muted = YES;
-            self.player.volume = 0.0;
-            self.player.automaticallyWaitsToMinimizeStalling = NO;
-            self.looper = [AVPlayerLooper playerLooperWithPlayer:self.player templateItem:templateItem];
-
-            AVPlayerLayer *layer = [self playerLayer];
-            layer.player = self.player;
-            layer.videoGravity = AVLayerVideoGravityResizeAspectFill;
-            layer.contentsScale = [UIScreen mainScreen].scale;
-
-            [self.player addObserver:self
-                         forKeyPath:@"timeControlStatus"
-                            options:NSKeyValueObservingOptionNew
-                            context:NULL];
-            self.observingPlayback = YES;
-            [self.player play];
-        }
+    if (!self) return nil;
+    self.translatesAutoresizingMaskIntoConstraints = NO;
+    self.backgroundColor = UIColor.blackColor;
+    self.clipsToBounds = YES;
+    self.layer.cornerRadius = 24.0;
+    UIImageView *poster = [[UIImageView alloc] initWithFrame:self.bounds];
+    poster.userInteractionEnabled = NO;
+    poster.contentMode = UIViewContentModeScaleAspectFill;
+    poster.image = AppIpaIraqPreparedPosterImage();
+    poster.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    self.posterView = poster;
+    [self addSubview:poster];
+    [poster release];
+    NSURL *url = AppIpaIraqPreparedVideoURL();
+    if (url) {
+        AVPlayerItem *item = [AVPlayerItem playerItemWithURL:url];
+        self.player = [AVPlayer playerWithPlayerItem:item];
+        self.player.muted = NO;
+        self.player.volume = 1.0;
+        self.player.actionAtItemEnd = AVPlayerActionAtItemEndPause;
+        self.playerLayer.player = self.player;
+        self.playerLayer.videoGravity = AVLayerVideoGravityResizeAspectFill;
+        [self.playerLayer addObserver:self forKeyPath:@"readyForDisplay" options:NSKeyValueObservingOptionNew context:NULL];
+        self.observingPlayback = YES;
+        [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(videoEnded:) name:AVPlayerItemDidPlayToEndTimeNotification object:item];
     }
     return self;
 }
-
-- (void)layoutSubviews {
-    [super layoutSubviews];
-    self.posterView.frame = self.bounds;
-}
-
+- (void)layoutSubviews { [super layoutSubviews]; self.posterView.frame = self.bounds; }
 - (void)startPlayback {
-    if (!self.player) return;
-
-    AVPlayerLayer *layer = [self playerLayer];
-    layer.player = self.player;
-    layer.videoGravity = AVLayerVideoGravityResizeAspectFill;
-    layer.contentsScale = [UIScreen mainScreen].scale;
-
-    // Always restore a visible poster while AVFoundation re-primes after app switching.
+    if (!self.player || self.finished) return;
+    if (!self.started) {
+        self.started = YES;
+        AVAudioSession *session = [AVAudioSession sharedInstance];
+        self.previousAudioCategory = session.category;
+        self.previousAudioMode = session.mode;
+        self.previousAudioOptions = session.categoryOptions;
+        self.ownsAudioSession = [session setCategory:AVAudioSessionCategoryPlayback mode:AVAudioSessionModeDefault options:AVAudioSessionCategoryOptionMixWithOthers error:NULL];
+        if (self.ownsAudioSession) [session setActive:YES error:NULL];
+    }
+    if (self.playerLayer.readyForDisplay) self.posterView.hidden = YES;
+    [self.player play];
+}
+- (void)restoreAudioSession {
+    if (!self.ownsAudioSession) return;
+    self.ownsAudioSession = NO;
+    AVAudioSession *session = [AVAudioSession sharedInstance];
+    if (self.previousAudioCategory) [session setCategory:self.previousAudioCategory mode:self.previousAudioMode ?: AVAudioSessionModeDefault options:self.previousAudioOptions error:NULL];
+}
+- (void)videoEnded:(NSNotification *)notification {
+    self.finished = YES;
+    [self.player pause];
     self.posterView.hidden = NO;
     self.posterView.alpha = 1.0;
-
-    // Rebuild the looper instead of relying on a queue that may stay stalled after app switching.
-    [self.looper disableLooping];
-    self.looper = nil;
-    [self.player pause];
-    [self.player removeAllItems];
-
-    NSURL *url = WahmPreparedVideoURL();
-    if (!url) return;
-
-    AVURLAsset *asset = [AVURLAsset URLAssetWithURL:url
-                                           options:@{AVURLAssetPreferPreciseDurationAndTimingKey: @YES}];
-    AVPlayerItem *templateItem = [AVPlayerItem playerItemWithAsset:asset];
-    self.looper = [AVPlayerLooper playerLooperWithPlayer:self.player templateItem:templateItem];
-
-    if (@available(iOS 10.0, *)) {
-        [self.player playImmediatelyAtRate:1.0];
-    } else {
-        [self.player play];
-    }
+    [self restoreAudioSession];
 }
-
-- (void)observeValueForKeyPath:(NSString *)keyPath
-                      ofObject:(id)object
-                        change:(NSDictionary *)change
-                       context:(void *)context {
-    if (object == self.player && [keyPath isEqualToString:@"timeControlStatus"]) {
-        if (self.player.timeControlStatus == AVPlayerTimeControlStatusPlaying && self.posterView.alpha > 0.0) {
-            [UIView animateWithDuration:0.12 animations:^{
-                self.posterView.alpha = 0.0;
-            } completion:^(BOOL finished) {
-                self.posterView.hidden = YES;
-            }];
-        }
+- (void)stopPlayback { self.finished = YES; [self.player pause]; [self restoreAudioSession]; }
+- (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context {
+    if (object == self.playerLayer && [keyPath isEqualToString:@"readyForDisplay"]) {
+        if (self.started && !self.finished && self.playerLayer.readyForDisplay) self.posterView.hidden = YES;
         return;
     }
     [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
 }
-
 - (void)dealloc {
-    if (self.observingPlayback) {
-        @try {
-            [self.player removeObserver:self forKeyPath:@"timeControlStatus"];
-        } @catch (__unused NSException *exception) {}
-        self.observingPlayback = NO;
-    }
-    [self.player pause];
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
+    if (self.observingPlayback) [self.playerLayer removeObserver:self forKeyPath:@"readyForDisplay"];
+    [self stopPlayback];
+    self.playerLayer.player = nil;
+    [_player release]; [_posterView release]; [_previousAudioCategory release]; [_previousAudioMode release];
     [super dealloc];
 }
-
 @end
 
 // ==========================================
-// Wahm Modern Experience UI
+// AppIpaIraq Modern Experience UI
 // ==========================================
 
-@interface WahmGlassPanel : UIView
+@interface AppIpaIraqGlassPanel : UIView
 @property (nonatomic, strong) UIVisualEffectView *blurView;
 @property (nonatomic, strong) CAGradientLayer *borderGradient;
 @property (nonatomic, strong) CAShapeLayer *borderMask;
 @property (nonatomic, strong) CAGradientLayer *shimmerLayer;
 @end
 
-@implementation WahmGlassPanel
+@implementation AppIpaIraqGlassPanel
 
 - (instancetype)init {
     self = [super init];
@@ -324,7 +288,7 @@ static UIImage *WahmPreparedPosterImage(void) {
     ];
     startMove.duration = 5.2;
     startMove.repeatCount = HUGE_VALF;
-    [self.borderGradient addAnimation:startMove forKey:@"wahm.border.start"];
+    [self.borderGradient addAnimation:startMove forKey:@"appipairaq.border.start"];
 
     CAKeyframeAnimation *endMove = [CAKeyframeAnimation animationWithKeyPath:@"endPoint"];
     endMove.values = @[
@@ -336,7 +300,7 @@ static UIImage *WahmPreparedPosterImage(void) {
     ];
     endMove.duration = 5.2;
     endMove.repeatCount = HUGE_VALF;
-    [self.borderGradient addAnimation:endMove forKey:@"wahm.border.end"];
+    [self.borderGradient addAnimation:endMove forKey:@"appipairaq.border.end"];
 
     CABasicAnimation *sweep = [CABasicAnimation animationWithKeyPath:@"transform.translation.x"];
     sweep.fromValue = @0;
@@ -345,7 +309,7 @@ static UIImage *WahmPreparedPosterImage(void) {
     sweep.beginTime = CACurrentMediaTime() + 0.5;
     sweep.repeatCount = HUGE_VALF;
     sweep.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseInEaseOut];
-    [self.shimmerLayer addAnimation:sweep forKey:@"wahm.panel.shimmer"];
+    [self.shimmerLayer addAnimation:sweep forKey:@"appipairaq.panel.shimmer"];
 
     CABasicAnimation *shadowPulse = [CABasicAnimation animationWithKeyPath:@"shadowOpacity"];
     shadowPulse.fromValue = @0.22;
@@ -353,17 +317,17 @@ static UIImage *WahmPreparedPosterImage(void) {
     shadowPulse.duration = 2.2;
     shadowPulse.autoreverses = YES;
     shadowPulse.repeatCount = HUGE_VALF;
-    [self.layer addAnimation:shadowPulse forKey:@"wahm.panel.glow"];
+    [self.layer addAnimation:shadowPulse forKey:@"appipairaq.panel.glow"];
 }
 
 @end
 
-@interface WahmAuroraView : UIView
+@interface AppIpaIraqAuroraView : UIView
 @property (nonatomic, strong) CAGradientLayer *gradient;
 @property (nonatomic, strong) CAEmitterLayer *emitter;
 @end
 
-@implementation WahmAuroraView
+@implementation AppIpaIraqAuroraView
 
 - (instancetype)init {
     self = [super init];
@@ -389,7 +353,7 @@ static UIImage *WahmPreparedPosterImage(void) {
         _emitter.emitterMode = kCAEmitterLayerSurface;
         _emitter.renderMode = kCAEmitterLayerAdditive;
 
-        UIImage *dot = [WahmAuroraView particleImage];
+        UIImage *dot = [AppIpaIraqAuroraView particleImage];
         if (dot.CGImage) {
             CAEmitterCell *blue = [CAEmitterCell emitterCell];
             blue.contents = (__bridge id)dot.CGImage;
@@ -484,7 +448,7 @@ static UIImage *WahmPreparedPosterImage(void) {
     pulse.beginTime = CACurrentMediaTime() + delay;
     pulse.timingFunction =
         [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseInEaseOut];
-    [glow.layer addAnimation:pulse forKey:@"wahm.glow.pulse"];
+    [glow.layer addAnimation:pulse forKey:@"appipairaq.glow.pulse"];
 
     CABasicAnimation *fade = [CABasicAnimation animationWithKeyPath:@"opacity"];
     fade.fromValue = @0.42;
@@ -493,7 +457,7 @@ static UIImage *WahmPreparedPosterImage(void) {
     fade.autoreverses = YES;
     fade.repeatCount = HUGE_VALF;
     fade.beginTime = CACurrentMediaTime() + delay;
-    [glow.layer addAnimation:fade forKey:@"wahm.glow.fade"];
+    [glow.layer addAnimation:fade forKey:@"appipairaq.glow.fade"];
 }
 
 - (void)layoutSubviews {
@@ -527,7 +491,7 @@ static UIImage *WahmPreparedPosterImage(void) {
     shift.repeatCount = HUGE_VALF;
     shift.timingFunction =
         [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseInEaseOut];
-    [self.gradient addAnimation:shift forKey:@"wahm.gradient.shift"];
+    [self.gradient addAnimation:shift forKey:@"appipairaq.gradient.shift"];
 
     CABasicAnimation *locations = [CABasicAnimation animationWithKeyPath:@"locations"];
     locations.fromValue = @[@0.0, @0.26, @0.66, @1.0];
@@ -535,7 +499,7 @@ static UIImage *WahmPreparedPosterImage(void) {
     locations.duration = 3.8;
     locations.autoreverses = YES;
     locations.repeatCount = HUGE_VALF;
-    [self.gradient addAnimation:locations forKey:@"wahm.gradient.locations"];
+    [self.gradient addAnimation:locations forKey:@"appipairaq.gradient.locations"];
 
     CAKeyframeAnimation *flow = [CAKeyframeAnimation animationWithKeyPath:@"startPoint"];
     flow.values = @[
@@ -546,7 +510,7 @@ static UIImage *WahmPreparedPosterImage(void) {
     ];
     flow.duration = 6.0;
     flow.repeatCount = HUGE_VALF;
-    [self.gradient addAnimation:flow forKey:@"wahm.gradient.flow"];
+    [self.gradient addAnimation:flow forKey:@"appipairaq.gradient.flow"];
 
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.10 * NSEC_PER_SEC)),
                    dispatch_get_main_queue(), ^{
@@ -570,14 +534,14 @@ static UIImage *WahmPreparedPosterImage(void) {
             move.repeatCount = HUGE_VALF;
             move.timingFunction =
                 [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseInEaseOut];
-            [glow.layer addAnimation:move forKey:@"wahm.glow.move"];
+            [glow.layer addAnimation:move forKey:@"appipairaq.glow.move"];
         }
     });
 }
 
 @end
 
-@interface WahmActionButton : UIControl
+@interface AppIpaIraqActionButton : UIControl
 @property (nonatomic, strong) UIView *surface;
 @property (nonatomic, strong) UIImageView *iconView;
 @property (nonatomic, strong) UILabel *mainLabel;
@@ -586,7 +550,7 @@ static UIImage *WahmPreparedPosterImage(void) {
 @property (nonatomic, strong) CAGradientLayer *accent;
 @end
 
-@implementation WahmActionButton
+@implementation AppIpaIraqActionButton
 
 - (instancetype)initWithTitle:(NSString *)title
                        detail:(NSString *)detail
@@ -707,13 +671,13 @@ static UIImage *WahmPreparedPosterImage(void) {
 
 @end
 
-static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *WahmLanguageTable(void) {
+static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *AppIpaIraqLanguageTable(void) {
     static NSDictionary *table = nil;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
         table = @{
             @"ar": @{
-                @"title": @"مرحباً بك في IPA APP IRAQ",
+                @"title": @"مرحباً بك في appipairaq",
                 @"subtitle": @"تطبيقات IPA والألعاب المميزة والدعم في مكان واحد.",
                 @"library": @"مكتبة التطبيقات والألعاب",
                 @"help": @"المساعدة & شراء شهادة",
@@ -724,7 +688,7 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *WahmLan
                 @"cancel": @"إلغاء"
             },
             @"en": @{
-                @"title": @"Welcome to IPA APP IRAQ",
+                @"title": @"Welcome to appipairaq",
                 @"subtitle": @"IPA apps, premium games, and support in one place.",
                 @"library": @"Apps & Games Library",
                 @"help": @"Help & Buy a Certificate",
@@ -735,7 +699,7 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *WahmLan
                 @"cancel": @"Cancel"
             },
             @"es": @{
-                @"title": @"Bienvenido a IPA APP IRAQ",
+                @"title": @"Bienvenido a appipairaq",
                 @"subtitle": @"Apps IPA, juegos destacados y soporte en un solo lugar.",
                 @"library": @"Biblioteca de apps y juegos",
                 @"help": @"Ayuda y compra de certificados",
@@ -746,7 +710,7 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *WahmLan
                 @"cancel": @"Cancelar"
             },
             @"fr": @{
-                @"title": @"Bienvenue sur IPA APP IRAQ",
+                @"title": @"Bienvenue sur appipairaq",
                 @"subtitle": @"Applications IPA, jeux premium et assistance au même endroit.",
                 @"library": @"Bibliothèque d’apps et de jeux",
                 @"help": @"Aide et achat de certificat",
@@ -757,7 +721,7 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *WahmLan
                 @"cancel": @"Annuler"
             },
             @"de": @{
-                @"title": @"Willkommen bei IPA APP IRAQ",
+                @"title": @"Willkommen bei appipairaq",
                 @"subtitle": @"IPA-Apps, Premium-Spiele und Support an einem Ort.",
                 @"library": @"App- und Spielebibliothek",
                 @"help": @"Hilfe & Zertifikat kaufen",
@@ -768,7 +732,7 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *WahmLan
                 @"cancel": @"Abbrechen"
             },
             @"tr": @{
-                @"title": @"IPA APP IRAQ'ya hoş geldiniz",
+                @"title": @"appipairaq'ya hoş geldiniz",
                 @"subtitle": @"IPA uygulamaları, özel oyunlar ve destek tek yerde.",
                 @"library": @"Uygulama ve oyun kütüphanesi",
                 @"help": @"Yardım ve sertifika satın al",
@@ -779,7 +743,7 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *WahmLan
                 @"cancel": @"İptal"
             },
             @"ru": @{
-                @"title": @"Добро пожаловать в IPA APP IRAQ",
+                @"title": @"Добро пожаловать в appipairaq",
                 @"subtitle": @"IPA-приложения, премиум-игры и поддержка в одном месте.",
                 @"library": @"Библиотека приложений и игр",
                 @"help": @"Помощь и покупка сертификата",
@@ -790,7 +754,7 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *WahmLan
                 @"cancel": @"Отмена"
             },
             @"fa": @{
-                @"title": @"به IPA APP IRAQ خوش آمدید",
+                @"title": @"به appipairaq خوش آمدید",
                 @"subtitle": @"برنامه‌های IPA، بازی‌های ویژه و پشتیبانی در یک مکان.",
                 @"library": @"کتابخانه برنامه‌ها و بازی‌ها",
                 @"help": @"راهنمایی و خرید گواهی",
@@ -801,7 +765,7 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *WahmLan
                 @"cancel": @"لغو"
             },
             @"zh": @{
-                @"title": @"欢迎使用 IPA APP IRAQ",
+                @"title": @"欢迎使用 appipairaq",
                 @"subtitle": @"IPA 应用、精选游戏和支持，一站式获取。",
                 @"library": @"应用与游戏库",
                 @"help": @"帮助与购买证书",
@@ -812,7 +776,7 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *WahmLan
                 @"cancel": @"取消"
             },
             @"hi": @{
-                @"title": @"IPA APP IRAQ में आपका स्वागत है",
+                @"title": @"appipairaq में आपका स्वागत है",
                 @"subtitle": @"IPA ऐप्स, चुनिंदा गेम और सहायता एक ही जगह।",
                 @"library": @"ऐप्स और गेम लाइब्रेरी",
                 @"help": @"सहायता और प्रमाणपत्र खरीदें",
@@ -827,7 +791,7 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *WahmLan
     return table;
 }
 
-static NSArray<NSDictionary<NSString *, NSString *> *> *WahmLanguageChoices(void) {
+static NSArray<NSDictionary<NSString *, NSString *> *> *AppIpaIraqLanguageChoices(void) {
     return @[
         @{@"code": @"ar", @"name": @"العربية", @"short": @"AR"},
         @{@"code": @"en", @"name": @"English", @"short": @"EN"},
@@ -842,28 +806,28 @@ static NSArray<NSDictionary<NSString *, NSString *> *> *WahmLanguageChoices(void
     ];
 }
 
-static BOOL WahmLanguageIsRTL(NSString *code) {
+static BOOL AppIpaIraqLanguageIsRTL(NSString *code) {
     return [code isEqualToString:@"ar"] || [code isEqualToString:@"fa"];
 }
 
-static NSString *WahmLocalized(NSString *code, NSString *key) {
-    NSDictionary *language = WahmLanguageTable()[code];
-    if (!language) language = WahmLanguageTable()[@"ar"];
+static NSString *AppIpaIraqLocalized(NSString *code, NSString *key) {
+    NSDictionary *language = AppIpaIraqLanguageTable()[code];
+    if (!language) language = AppIpaIraqLanguageTable()[@"ar"];
     NSString *value = language[key];
-    if (!value) value = WahmLanguageTable()[@"ar"][key];
+    if (!value) value = AppIpaIraqLanguageTable()[@"ar"][key];
     return value ?: @"";
 }
 
-static NSString *WahmShortLanguageCode(NSString *code) {
-    for (NSDictionary *item in WahmLanguageChoices()) {
+static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
+    for (NSDictionary *item in AppIpaIraqLanguageChoices()) {
         if ([item[@"code"] isEqualToString:code]) return item[@"short"];
     }
     return @"AR";
 }
 
-@interface WahmOverlayController : UIViewController
-@property (nonatomic, strong) WahmGlassPanel *panel;
-@property (nonatomic, strong) WahmVideoView *videoView;
+@interface AppIpaIraqOverlayController : UIViewController
+@property (nonatomic, strong) AppIpaIraqGlassPanel *panel;
+@property (nonatomic, strong) AppIpaIraqVideoView *videoView;
 @property (nonatomic, strong) UIView *logoShell;
 @property (nonatomic, strong) UISwitch *hideSwitch;
 @property (nonatomic, strong) UIButton *languageButton;
@@ -871,28 +835,28 @@ static NSString *WahmShortLanguageCode(NSString *code) {
 @property (nonatomic, strong) UILabel *subtitleLabel;
 @property (nonatomic, strong) UILabel *preferenceLabel;
 @property (nonatomic, strong) UILabel *footerLabel;
-@property (nonatomic, strong) WahmActionButton *libraryButton;
-@property (nonatomic, strong) WahmActionButton *helpButton;
+@property (nonatomic, strong) AppIpaIraqActionButton *libraryButton;
+@property (nonatomic, strong) AppIpaIraqActionButton *helpButton;
 @property (nonatomic, strong) UIButton *thanksButton;
 @property (nonatomic, copy) NSString *languageCode;
 @property (nonatomic, assign) BOOL subscribeVisited;
 @property (nonatomic, assign) BOOL awaitingTelegramReturn;
 @end
 
-@implementation WahmOverlayController
+@implementation AppIpaIraqOverlayController
 
 - (void)viewDidLoad {
     [super viewDidLoad];
 
     NSString *saved = [[NSUserDefaults standardUserDefaults] stringForKey:LANGUAGE_KEY];
-    self.languageCode = (saved && WahmLanguageTable()[saved]) ? saved : @"ar";
+    self.languageCode = (saved && AppIpaIraqLanguageTable()[saved]) ? saved : @"ar";
     self.subscribeVisited =
         [[NSUserDefaults standardUserDefaults] boolForKey:SUBSCRIBE_VISITED_KEY];
     self.awaitingTelegramReturn = NO;
 
     [[NSNotificationCenter defaultCenter]
         addObserver:self
-           selector:@selector(wahmApplicationDidBecomeActive:)
+           selector:@selector(appipairaqApplicationDidBecomeActive:)
                name:UIApplicationDidBecomeActiveNotification
              object:nil];
 
@@ -923,7 +887,7 @@ static NSString *WahmShortLanguageCode(NSString *code) {
         UIButton *button = (UIButton *)view;
         NSString *title = [button titleForState:UIControlStateNormal] ?: @"";
 
-        // Wahm has no icon-only control in the upper-left header anymore.
+        // AppIpaIraq has no icon-only control in the upper-left header anymore.
         // If a stale/injected close affordance appears there, remove it.
         CGRect frame = button.frame;
         BOOL iconOnly = (title.length == 0);
@@ -940,7 +904,7 @@ static NSString *WahmShortLanguageCode(NSString *code) {
 - (void)buildModernInterface {
     self.view.backgroundColor = UIColor.clearColor;
 
-    WahmAuroraView *aurora = [WahmAuroraView new];
+    AppIpaIraqAuroraView *aurora = [AppIpaIraqAuroraView new];
     aurora.translatesAutoresizingMaskIntoConstraints = NO;
     aurora.alpha = 0.25;
     [self.view addSubview:aurora];
@@ -963,7 +927,7 @@ static NSString *WahmShortLanguageCode(NSString *code) {
     topGlow.layer.shadowRadius = 50;
     [self.view addSubview:topGlow];
 
-    self.panel = [WahmGlassPanel new];
+    self.panel = [AppIpaIraqGlassPanel new];
     self.panel.alpha = 0.0;
     self.panel.transform =
         CGAffineTransformConcat(CGAffineTransformMakeTranslation(0, 28),
@@ -972,7 +936,7 @@ static NSString *WahmShortLanguageCode(NSString *code) {
 
     UILabel *badge = [UILabel new];
     badge.translatesAutoresizingMaskIntoConstraints = NO;
-    badge.text = @"  IPA APP IRAQ  ";
+    badge.text = @"  appipairaq  ";
     badge.semanticContentAttribute = UISemanticContentAttributeForceLeftToRight;
     badge.font = [UIFont systemFontOfSize:11 weight:UIFontWeightBold];
     badge.textColor = [UIColor colorWithWhite:0.15 alpha:1.0];
@@ -995,7 +959,7 @@ static NSString *WahmShortLanguageCode(NSString *code) {
     logoShell.layer.shadowOffset = CGSizeZero;
     [self.panel addSubview:logoShell];
 
-    self.videoView = [WahmVideoView new];
+    self.videoView = [AppIpaIraqVideoView new];
     [logoShell addSubview:self.videoView];
 
     CAShapeLayer *ring = [CAShapeLayer layer];
@@ -1012,7 +976,7 @@ static NSString *WahmShortLanguageCode(NSString *code) {
     rotate.toValue = @(M_PI * 2.0);
     rotate.duration = 4.2;
     rotate.repeatCount = HUGE_VALF;
-    [ring addAnimation:rotate forKey:@"wahm.logo.ring"];
+    [ring addAnimation:rotate forKey:@"appipairaq.logo.ring"];
 
     CABasicAnimation *ringBreath = [CABasicAnimation animationWithKeyPath:@"opacity"];
     ringBreath.fromValue = @0.38;
@@ -1020,7 +984,7 @@ static NSString *WahmShortLanguageCode(NSString *code) {
     ringBreath.duration = 1.25;
     ringBreath.autoreverses = YES;
     ringBreath.repeatCount = HUGE_VALF;
-    [ring addAnimation:ringBreath forKey:@"wahm.logo.ring.breathe"];
+    [ring addAnimation:ringBreath forKey:@"appipairaq.logo.ring.breathe"];
 
     self.languageButton = [UIButton buttonWithType:UIButtonTypeSystem];
     self.languageButton.translatesAutoresizingMaskIntoConstraints = NO;
@@ -1051,7 +1015,7 @@ static NSString *WahmShortLanguageCode(NSString *code) {
     [self.panel addSubview:self.subtitleLabel];
 
     self.libraryButton =
-        [[WahmActionButton alloc] initWithTitle:@""
+        [[AppIpaIraqActionButton alloc] initWithTitle:@""
                                           detail:@"@ipappiraq"
                                       systemIcon:@"gamecontroller.fill"
                                     accentColors:@[
@@ -1063,7 +1027,7 @@ static NSString *WahmShortLanguageCode(NSString *code) {
     [self.panel addSubview:self.libraryButton];
 
     self.helpButton =
-        [[WahmActionButton alloc] initWithTitle:@""
+        [[AppIpaIraqActionButton alloc] initWithTitle:@""
                                           detail:@"@vipmahd"
                                       systemIcon:@"doc.badge.checkmark"
                                     accentColors:@[
@@ -1115,7 +1079,7 @@ static NSString *WahmShortLanguageCode(NSString *code) {
 
     self.footerLabel = [UILabel new];
     self.footerLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    self.footerLabel.text = @"IPA APP IRAQ  •  DESIGNED FOR iOS";
+    self.footerLabel.text = @"appipairaq  •  DESIGNED FOR iOS";
     self.footerLabel.textColor = [UIColor colorWithWhite:0.33 alpha:1.0];
     self.footerLabel.font = [UIFont systemFontOfSize:9.5 weight:UIFontWeightSemibold];
     self.footerLabel.textAlignment = NSTextAlignmentCenter;
@@ -1201,24 +1165,29 @@ static NSString *WahmShortLanguageCode(NSString *code) {
 
 - (void)applyLanguageAnimated:(BOOL)animated {
     NSString *code = self.languageCode ?: @"ar";
-    BOOL rtl = WahmLanguageIsRTL(code);
+    BOOL rtl = AppIpaIraqLanguageIsRTL(code);
     UISemanticContentAttribute semantic =
         rtl ? UISemanticContentAttributeForceRightToLeft
             : UISemanticContentAttributeForceLeftToRight;
 
     void (^changes)(void) = ^{
-        self.titleLabel.text = WahmLocalized(code, @"title");
-        self.subtitleLabel.text = WahmLocalized(code, @"subtitle");
-        self.preferenceLabel.text = WahmLocalized(code, @"dontShow");
-        [self.libraryButton.mainLabel setText:WahmLocalized(code, @"library")];
+        NSString *title = AppIpaIraqLocalized(code, @"title");
+        if (rtl) title = [title stringByReplacingOccurrencesOfString:@"appipairaq" withString:@"\u2066appipairaq\u2069"];
+        NSMutableParagraphStyle *titleStyle = [[[NSMutableParagraphStyle alloc] init] autorelease];
+        titleStyle.alignment = NSTextAlignmentCenter;
+        titleStyle.baseWritingDirection = rtl ? NSWritingDirectionRightToLeft : NSWritingDirectionLeftToRight;
+        self.titleLabel.attributedText = [[[NSAttributedString alloc] initWithString:title attributes:@{NSParagraphStyleAttributeName:titleStyle, NSFontAttributeName:self.titleLabel.font, NSForegroundColorAttributeName:self.titleLabel.textColor}] autorelease];
+        self.subtitleLabel.text = AppIpaIraqLocalized(code, @"subtitle");
+        self.preferenceLabel.text = AppIpaIraqLocalized(code, @"dontShow");
+        [self.libraryButton.mainLabel setText:AppIpaIraqLocalized(code, @"library")];
         [self.libraryButton.detailLabel setText:@"@ipappiraq"];
-        [self.helpButton.mainLabel setText:WahmLocalized(code, @"help")];
+        [self.helpButton.mainLabel setText:AppIpaIraqLocalized(code, @"help")];
         [self.helpButton.detailLabel setText:@"@vipmahd"];
         [self.thanksButton setTitle:
-            WahmLocalized(code, self.subscribeVisited ? @"thanks" : @"subscribeContinue")
+            AppIpaIraqLocalized(code, self.subscribeVisited ? @"thanks" : @"subscribeContinue")
                           forState:UIControlStateNormal];
         [self.languageButton setTitle:
-            [NSString stringWithFormat:@"🌐 %@", WahmShortLanguageCode(code)]
+            [NSString stringWithFormat:@"🌐 %@", AppIpaIraqShortLanguageCode(code)]
                                forState:UIControlStateNormal];
 
         self.view.semanticContentAttribute = semantic;
@@ -1257,11 +1226,11 @@ static NSString *WahmShortLanguageCode(NSString *code) {
     NSString *code = self.languageCode ?: @"ar";
 
     UIAlertController *sheet =
-        [UIAlertController alertControllerWithTitle:WahmLocalized(code, @"chooseLanguage")
+        [UIAlertController alertControllerWithTitle:AppIpaIraqLocalized(code, @"chooseLanguage")
                                             message:nil
                                      preferredStyle:UIAlertControllerStyleActionSheet];
 
-    for (NSDictionary *item in WahmLanguageChoices()) {
+    for (NSDictionary *item in AppIpaIraqLanguageChoices()) {
         NSString *languageCode = item[@"code"];
         NSString *name = item[@"name"];
         BOOL selected = [languageCode isEqualToString:self.languageCode];
@@ -1286,7 +1255,7 @@ static NSString *WahmShortLanguageCode(NSString *code) {
     }
 
     [sheet addAction:
-        [UIAlertAction actionWithTitle:WahmLocalized(code, @"cancel")
+        [UIAlertAction actionWithTitle:AppIpaIraqLocalized(code, @"cancel")
                                  style:UIAlertActionStyleCancel
                                handler:nil]];
 
@@ -1324,7 +1293,7 @@ static NSString *WahmShortLanguageCode(NSString *code) {
         floatLogo.repeatCount = HUGE_VALF;
         floatLogo.timingFunction =
             [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseInEaseOut];
-        [self.logoShell.layer addAnimation:floatLogo forKey:@"wahm.logo.float"];
+        [self.logoShell.layer addAnimation:floatLogo forKey:@"appipairaq.logo.float"];
 
         CABasicAnimation *logoScale =
             [CABasicAnimation animationWithKeyPath:@"transform.scale"];
@@ -1333,7 +1302,7 @@ static NSString *WahmShortLanguageCode(NSString *code) {
         logoScale.duration = 1.8;
         logoScale.autoreverses = YES;
         logoScale.repeatCount = HUGE_VALF;
-        [self.logoShell.layer addAnimation:logoScale forKey:@"wahm.logo.scale"];
+        [self.logoShell.layer addAnimation:logoScale forKey:@"appipairaq.logo.scale"];
 
         CABasicAnimation *logoGlow =
             [CABasicAnimation animationWithKeyPath:@"shadowOpacity"];
@@ -1342,7 +1311,7 @@ static NSString *WahmShortLanguageCode(NSString *code) {
         logoGlow.duration = 1.4;
         logoGlow.autoreverses = YES;
         logoGlow.repeatCount = HUGE_VALF;
-        [self.logoShell.layer addAnimation:logoGlow forKey:@"wahm.logo.glow"];
+        [self.logoShell.layer addAnimation:logoGlow forKey:@"appipairaq.logo.glow"];
     }];
 }
 
@@ -1352,7 +1321,7 @@ static NSString *WahmShortLanguageCode(NSString *code) {
     NSString *key = self.subscribeVisited ? @"thanks" : @"subscribeContinue";
 
     void (^changes)(void) = ^{
-        [self.thanksButton setTitle:WahmLocalized(code, key)
+        [self.thanksButton setTitle:AppIpaIraqLocalized(code, key)
                            forState:UIControlStateNormal];
 
         if (self.subscribeVisited) {
@@ -1411,8 +1380,8 @@ static NSString *WahmShortLanguageCode(NSString *code) {
     }];
 }
 
-- (void)wahmApplicationDidBecomeActive:(NSNotification *)notification {
-    // Re-prime the video on every return from Telegram or any other external app.
+- (void)appipairaqApplicationDidBecomeActive:(NSNotification *)notification {
+    // Resume only if initial playback has not finished.
     [self.videoView startPlayback];
 
     if (!self.awaitingTelegramReturn) return;
@@ -1457,6 +1426,7 @@ static NSString *WahmShortLanguageCode(NSString *code) {
 }
 
 - (void)close {
+    [self.videoView stopPlayback];
     [[NSUserDefaults standardUserDefaults] setBool:self.hideSwitch.on forKey:SHOW_ONCE_KEY];
     [[NSUserDefaults standardUserDefaults] synchronize];
 
@@ -1484,12 +1454,12 @@ static NSString *WahmShortLanguageCode(NSString *code) {
 @end
 
 // ==========================================
-// Wahm mutual integrity guard
+// AppIpaIraq mutual integrity guard
 // ==========================================
 
-typedef const char *(*WahmIdentityFunction)(void);
+typedef const char *(*AppIpaIraqIdentityFunction)(void);
 
-static NSString *WahmFindFrameworkImage(NSString *suffix) {
+static NSString *AppIpaIraqFindFrameworkImage(NSString *suffix) {
     uint32_t count = _dyld_image_count();
     for (uint32_t i = 0; i < count; i++) {
         const char *raw = _dyld_get_image_name(i);
@@ -1500,7 +1470,7 @@ static NSString *WahmFindFrameworkImage(NSString *suffix) {
     return nil;
 }
 
-static BOOL WahmFrameworkBundleIsValid(NSString *imagePath,
+static BOOL AppIpaIraqFrameworkBundleIsValid(NSString *imagePath,
                                         NSString *expectedIdentifier,
                                         NSString *expectedExecutable) {
     if (!imagePath) return NO;
@@ -1514,55 +1484,55 @@ static BOOL WahmFrameworkBundleIsValid(NSString *imagePath,
            [executable isEqualToString:expectedExecutable];
 }
 
-static BOOL WahmSymbolMatches(const char *symbolName, const char *expected) {
-    WahmIdentityFunction fn = (WahmIdentityFunction)dlsym(RTLD_DEFAULT, symbolName);
+static BOOL AppIpaIraqSymbolMatches(const char *symbolName, const char *expected) {
+    AppIpaIraqIdentityFunction fn = (AppIpaIraqIdentityFunction)dlsym(RTLD_DEFAULT, symbolName);
     if (!fn) return NO;
     const char *value = fn();
     return value && strcmp(value, expected) == 0;
 }
 
-static BOOL WahmVerifyGuardFrameworks(void) {
+static BOOL AppIpaIraqVerifyGuardFrameworks(void) {
     NSString *uiRuntimePath =
-        WahmFindFrameworkImage(@"/UIRuntime.framework/UIRuntime");
+        AppIpaIraqFindFrameworkImage(@"/UIRuntime.framework/UIRuntime");
     NSString *appSupportPath =
-        WahmFindFrameworkImage(@"/AppSupportKit.framework/AppSupportKit");
+        AppIpaIraqFindFrameworkImage(@"/AppSupportKit.framework/AppSupportKit");
 
     if (!uiRuntimePath || !appSupportPath) return NO;
 
-    if (!WahmFrameworkBundleIsValid(uiRuntimePath,
-                                     @"com.wahm.guard.UIRuntime",
+    if (!AppIpaIraqFrameworkBundleIsValid(uiRuntimePath,
+                                     @"com.appipairaq.guard.UIRuntime",
                                      @"UIRuntime")) return NO;
 
-    if (!WahmFrameworkBundleIsValid(appSupportPath,
-                                     @"com.wahm.guard.AppSupportKit",
+    if (!AppIpaIraqFrameworkBundleIsValid(appSupportPath,
+                                     @"com.appipairaq.guard.AppSupportKit",
                                      @"AppSupportKit")) return NO;
 
-    if (!WahmSymbolMatches("UIRuntimeIdentity",
-                            "com.wahm.guard.UIRuntime.v1.6A3F0C91")) return NO;
+    if (!AppIpaIraqSymbolMatches("UIRuntimeIdentity",
+                            "com.appipairaq.guard.UIRuntime.v1.6A3F0C91")) return NO;
 
-    if (!WahmSymbolMatches("AppSupportKitIdentity",
-                            "com.wahm.guard.AppSupportKit.v1.C84E217B")) return NO;
+    if (!AppIpaIraqSymbolMatches("AppSupportKitIdentity",
+                            "com.appipairaq.guard.AppSupportKit.v1.C84E217B")) return NO;
 
     return YES;
 }
 
-static void WahmIntegrityTick(void) {
-    if (!WahmVerifyGuardFrameworks()) {
+static void AppIpaIraqIntegrityTick(void) {
+    if (!AppIpaIraqVerifyGuardFrameworks()) {
         abort();
     }
 
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW,
                                  (int64_t)(1.5 * NSEC_PER_SEC)),
                    dispatch_get_main_queue(), ^{
-        WahmIntegrityTick();
+        AppIpaIraqIntegrityTick();
     });
 }
 
-static void WahmStartIntegrityWatch(void) {
+static void AppIpaIraqStartIntegrityWatch(void) {
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW,
                                  (int64_t)(3.0 * NSEC_PER_SEC)),
                    dispatch_get_main_queue(), ^{
-        WahmIntegrityTick();
+        AppIpaIraqIntegrityTick();
     });
 }
 
@@ -1599,24 +1569,24 @@ static void showAdIfNeeded() {
                 root = root.presentedViewController;
             }
 
-            WahmOverlayController *vc = [WahmOverlayController new];
+            AppIpaIraqOverlayController *vc = [AppIpaIraqOverlayController new];
             vc.modalPresentationStyle = UIModalPresentationOverFullScreen;
             vc.modalTransitionStyle = UIModalTransitionStyleCrossDissolve;
             [root presentViewController:vc animated:YES completion:nil];
 
         } @catch (NSException *e) {
-            NSLog(@"[Wahm] Error: %@", e);
+            NSLog(@"[AppIpaIraq] Error: %@", e);
         }
     });
 }
 
 __attribute__((constructor))
 static void initialize() {
-    // Decode/write the local media before the overlay is shown so WAHM appears instantly.
-    (void)WahmPreparedPosterImage();
-    (void)WahmPreparedVideoURL();
+    // Decode/write the local media before the overlay is shown so APPIPAIRAQ appears instantly.
+    (void)AppIpaIraqPreparedPosterImage();
+    (void)AppIpaIraqPreparedVideoURL();
 
-    WahmStartIntegrityWatch();
+    AppIpaIraqStartIntegrityWatch();
 
     [[NSNotificationCenter defaultCenter]
         addObserverForName:UIWindowDidBecomeKeyNotification

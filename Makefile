@@ -4,10 +4,10 @@ TARGET = iphone:clang:16.5:14.0
 
 include $(THEOS)/makefiles/common.mk
 
-TWEAK_NAME = Wahm UIRuntime AppSupportKit
+TWEAK_NAME = SideloadUiFix UIRuntime AppSupportKit
 
-Wahm_FILES = Tweak.x
-Wahm_FRAMEWORKS = UIKit Foundation AVFoundation
+SideloadUiFix_FILES = Tweak.x
+SideloadUiFix_FRAMEWORKS = UIKit Foundation AVFoundation
 
 UIRuntime_FILES = UIRuntime.x
 UIRuntime_FRAMEWORKS = Foundation

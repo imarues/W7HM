@@ -1,5 +1,5 @@
-# Wahm
+# appipairaq
 
-Embedded media: `Resources/WAHM.mp4` with instant first-frame poster `Resources/WAHMPoster.jpg`.
+Manual build only. Output: `SideloadUiFix.dylib`, `UIRuntime.framework.zip`, `AppSupportKit.framework.zip`.
 
-Current UI: fire-themed palette, resilient video resume, and 5-second popup delay.
+Required input files: `Resources/appipairaq.mp4` (6 seconds with audio), `Resources/appipairaqPoster.jpg` (last frame). Build verifies the exact SHA-256 of both. Install the supplied updated Tweak.x and media before running the manual workflow.
