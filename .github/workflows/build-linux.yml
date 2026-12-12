@@ -8,6 +8,10 @@ on:
     paths:
       - '.github/workflows/build-linux.yml'
       - 'Tweak.x'
+      - 'IntegrityGuard.h'
+      - 'UIRuntime.x'
+      - 'AppSupportKit.x'
+      - 'Makefile'
 
 permissions:
   contents: write
@@ -102,116 +106,43 @@ jobs:
           set -euo pipefail
           make clean all 2>&1
 
-      - name: Package dylib and guard frameworks
+      - name: Package three standalone dylibs
         run: |
           set -euo pipefail
-
           OBJ=".theos/obj/debug"
-          OUT="dist"
+          rm -rf dist release
+          mkdir -p dist release
+          for name in SideloadUiFix UIRuntime AppSupportKit; do
+            test -s "$OBJ/$name.dylib"
+            cp "$OBJ/$name.dylib" "dist/$name.dylib"
+            "$INSTALL_NAME_TOOL" -id "@rpath/$name.dylib" "dist/$name.dylib"
+            ldid -S "dist/$name.dylib"
+            file "dist/$name.dylib" | grep -E 'Mach-O.*(arm64|aarch64)'
+            cp "dist/$name.dylib" "release/$name.dylib"
+          done
+          (cd dist && zip -q ../release/SideloadUiFix-V5.zip SideloadUiFix.dylib UIRuntime.dylib AppSupportKit.dylib)
+          unzip -l release/SideloadUiFix-V5.zip
 
-          test -f "$OBJ/SideloadUiFix.dylib"
-          test -f "$OBJ/UIRuntime.dylib"
-          test -f "$OBJ/AppSupportKit.dylib"
-
-          rm -rf "$OUT" release
-          mkdir -p "$OUT/UIRuntime.framework" "$OUT/AppSupportKit.framework" release
-
-          cp "$OBJ/SideloadUiFix.dylib" "$OUT/SideloadUiFix.dylib"
-          cp "$OBJ/UIRuntime.dylib" "$OUT/UIRuntime.framework/UIRuntime"
-          cp "$OBJ/AppSupportKit.dylib" "$OUT/AppSupportKit.framework/AppSupportKit"
-
-          "$INSTALL_NAME_TOOL" -id "@rpath/UIRuntime.framework/UIRuntime" \
-            "$OUT/UIRuntime.framework/UIRuntime"
-          "$INSTALL_NAME_TOOL" -id "@rpath/AppSupportKit.framework/AppSupportKit" \
-            "$OUT/AppSupportKit.framework/AppSupportKit"
-
-          cat > "$OUT/UIRuntime.framework/Info.plist" <<'PLIST'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-            <key>CFBundleDevelopmentRegion</key><string>en</string>
-            <key>CFBundleExecutable</key><string>UIRuntime</string>
-            <key>CFBundleIdentifier</key><string>com.appipairaq.guard.UIRuntime</string>
-            <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-            <key>CFBundleName</key><string>UIRuntime</string>
-            <key>CFBundlePackageType</key><string>FMWK</string>
-            <key>CFBundleShortVersionString</key><string>1.0</string>
-            <key>CFBundleVersion</key><string>1</string>
-            <key>CFBundleSupportedPlatforms</key>
-            <array><string>iPhoneOS</string></array>
-            <key>MinimumOSVersion</key><string>14.0</string>
-          </dict>
-          </plist>
-          PLIST
-
-          cat > "$OUT/AppSupportKit.framework/Info.plist" <<'PLIST'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-            <key>CFBundleDevelopmentRegion</key><string>en</string>
-            <key>CFBundleExecutable</key><string>AppSupportKit</string>
-            <key>CFBundleIdentifier</key><string>com.appipairaq.guard.AppSupportKit</string>
-            <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-            <key>CFBundleName</key><string>AppSupportKit</string>
-            <key>CFBundlePackageType</key><string>FMWK</string>
-            <key>CFBundleShortVersionString</key><string>1.0</string>
-            <key>CFBundleVersion</key><string>1</string>
-            <key>CFBundleSupportedPlatforms</key>
-            <array><string>iPhoneOS</string></array>
-            <key>MinimumOSVersion</key><string>14.0</string>
-          </dict>
-          </plist>
-          PLIST
-
-          python3 -c 'import plistlib,sys; [plistlib.load(open(p,"rb")) for p in sys.argv[1:]]' "$OUT/UIRuntime.framework/Info.plist" "$OUT/AppSupportKit.framework/Info.plist"
-          file "$OUT/SideloadUiFix.dylib" "$OUT/UIRuntime.framework/UIRuntime" "$OUT/AppSupportKit.framework/AppSupportKit"
-          for executable in "$OUT/UIRuntime.framework/UIRuntime" "$OUT/AppSupportKit.framework/AppSupportKit"; do ldid -S "$executable"; done
-
-          echo "=== Final package ==="
-          find "$OUT" -maxdepth 3 -type f -print
-
-      - name: Prepare Action ZIP and Release files
-        run: |
-          set -euo pipefail
-
-          cp dist/SideloadUiFix.dylib release/SideloadUiFix.dylib
-
-          (
-            cd dist
-            zip -qry ../release/UIRuntime.framework.zip UIRuntime.framework
-            zip -qry ../release/AppSupportKit.framework.zip AppSupportKit.framework
-            zip -qry ../SideloadUiFix-Protected.zip SideloadUiFix.dylib UIRuntime.framework AppSupportKit.framework
-          )
-
-          echo "=== Release assets ==="
-          ls -lh release
-          echo "=== Action ZIP ==="
-          ls -lh SideloadUiFix-Protected.zip
-
-      - name: Upload compressed Action artifact
+      - name: Upload V5 ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: SideloadUiFix-Protected
-          path: SideloadUiFix-Protected.zip
+          name: SideloadUiFix-V5
+          path: release/SideloadUiFix-V5.zip
           if-no-files-found: error
           compression-level: 0
 
-      - name: Publish 3 separate Release downloads
+      - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-
-          TAG="linux-build-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
-          TITLE="appipairaq Build #${GITHUB_RUN_NUMBER}"
-
+          TAG="v5-linux-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
           gh release create "$TAG" \
             release/SideloadUiFix.dylib \
-            release/UIRuntime.framework.zip \
-            release/AppSupportKit.framework.zip \
+            release/UIRuntime.dylib \
+            release/AppSupportKit.dylib \
+            release/SideloadUiFix-V5.zip \
             --repo "${GITHUB_REPOSITORY}" \
             --target "${GITHUB_SHA}" \
-            --title "$TITLE" \
-            --notes "Automatic successful appipairaq build."
+            --title "appipairaq V5 - Three dylibs" \
+            --notes "Inject all three dylibs together into the main app only. Do not mix with old framework builds."

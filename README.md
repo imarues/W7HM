@@ -1,5 +1,3 @@
-# appipairaq
+# appipairaq V5
 
-Manual build only. Output: `SideloadUiFix.dylib`, `UIRuntime.framework.zip`, `AppSupportKit.framework.zip`.
-
-Required input files: `Resources/appipairaq.mp4` (6 seconds with audio), `Resources/appipairaqPoster.jpg` (last frame). Build verifies the exact SHA-256 of both. Install the supplied updated Tweak.x and media before running the manual workflow.
+The release contains three standalone ARM64 dylibs: `SideloadUiFix.dylib`, `UIRuntime.dylib`, and `AppSupportKit.dylib`. Inject all three into the same main app. Do not mix previous framework builds or inject into extensions. Mutual verification checks loaded image identities and protected metadata. Persistent failures show an integrity warning before termination. No changes to V4 popup layout or media.

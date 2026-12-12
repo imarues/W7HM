@@ -1905,84 +1905,7 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
 // AppIpaIraq mutual integrity guard
 // ==========================================
 
-typedef const char *(*AppIpaIraqIdentityFunction)(void);
-
-static NSString *AppIpaIraqFindFrameworkImage(NSString *suffix) {
-    uint32_t count = _dyld_image_count();
-    for (uint32_t i = 0; i < count; i++) {
-        const char *raw = _dyld_get_image_name(i);
-        if (!raw) continue;
-        NSString *path = [NSString stringWithUTF8String:raw];
-        if ([path hasSuffix:suffix]) return path;
-    }
-    return nil;
-}
-
-static BOOL AppIpaIraqFrameworkBundleIsValid(NSString *imagePath,
-                                        NSString *expectedIdentifier,
-                                        NSString *expectedExecutable) {
-    if (!imagePath) return NO;
-    NSString *bundlePath = [imagePath stringByDeletingLastPathComponent];
-    NSBundle *bundle = [NSBundle bundleWithPath:bundlePath];
-    if (!bundle) return NO;
-
-    NSString *identifier = [bundle objectForInfoDictionaryKey:@"CFBundleIdentifier"];
-    NSString *executable = [bundle objectForInfoDictionaryKey:@"CFBundleExecutable"];
-    return [identifier isEqualToString:expectedIdentifier] &&
-           [executable isEqualToString:expectedExecutable];
-}
-
-static BOOL AppIpaIraqSymbolMatches(const char *symbolName, const char *expected) {
-    AppIpaIraqIdentityFunction fn = (AppIpaIraqIdentityFunction)dlsym(RTLD_DEFAULT, symbolName);
-    if (!fn) return NO;
-    const char *value = fn();
-    return value && strcmp(value, expected) == 0;
-}
-
-static BOOL AppIpaIraqVerifyGuardFrameworks(void) {
-    NSString *uiRuntimePath =
-        AppIpaIraqFindFrameworkImage(@"/UIRuntime.framework/UIRuntime");
-    NSString *appSupportPath =
-        AppIpaIraqFindFrameworkImage(@"/AppSupportKit.framework/AppSupportKit");
-
-    if (!uiRuntimePath || !appSupportPath) return NO;
-
-    if (!AppIpaIraqFrameworkBundleIsValid(uiRuntimePath,
-                                     @"com.appipairaq.guard.UIRuntime",
-                                     @"UIRuntime")) return NO;
-
-    if (!AppIpaIraqFrameworkBundleIsValid(appSupportPath,
-                                     @"com.appipairaq.guard.AppSupportKit",
-                                     @"AppSupportKit")) return NO;
-
-    if (!AppIpaIraqSymbolMatches("UIRuntimeIdentity",
-                            "com.appipairaq.guard.UIRuntime.v1.6A3F0C91")) return NO;
-
-    if (!AppIpaIraqSymbolMatches("AppSupportKitIdentity",
-                            "com.appipairaq.guard.AppSupportKit.v1.C84E217B")) return NO;
-
-    return YES;
-}
-
-static void AppIpaIraqIntegrityTick(void) {
-    if (!AppIpaIraqVerifyGuardFrameworks()) {
-        abort();
-    }
-
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW,
-                                 (int64_t)(1.5 * NSEC_PER_SEC)),
-                   dispatch_get_main_queue(), ^{
-        AppIpaIraqIntegrityTick();
-    });
-}
-
-static void AppIpaIraqStartIntegrityWatch(void) {
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW,
-                                 (int64_t)(3.0 * NSEC_PER_SEC)),
-                   dispatch_get_main_queue(), ^{
-        AppIpaIraqIntegrityTick();
-    });
-}
+#include "IntegrityGuard.h"
 
 // ==========================================
 // Entry Point
@@ -2033,7 +1956,8 @@ static void initialize() {
     // Decode/write the local media before the overlay is shown so APPIPAIRAQ appears instantly.
     // Decode media lazily on the main thread when the visible overlay starts.
 
-    AppIpaIraqStartIntegrityWatch();
+    if (!AppIraqIsMainApplication()) return;
+    AppIraqStartGuard();
 
     [[NSNotificationCenter defaultCenter]
         addObserverForName:UIWindowDidBecomeKeyNotification

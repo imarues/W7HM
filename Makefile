@@ -10,9 +10,9 @@ SideloadUiFix_FILES = Tweak.x
 SideloadUiFix_FRAMEWORKS = UIKit Foundation AVFoundation
 
 UIRuntime_FILES = UIRuntime.x
-UIRuntime_FRAMEWORKS = Foundation
+UIRuntime_FRAMEWORKS = Foundation UIKit
 
 AppSupportKit_FILES = AppSupportKit.x
-AppSupportKit_FRAMEWORKS = Foundation
+AppSupportKit_FRAMEWORKS = Foundation UIKit
 
 include $(THEOS)/makefiles/tweak.mk
