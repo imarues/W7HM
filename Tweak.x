@@ -119,7 +119,7 @@ static UIImage *AppIpaIraqFirstFrameImage(void) {
     self.translatesAutoresizingMaskIntoConstraints = NO;
     self.backgroundColor = [UIColor colorWithRed:0.84 green:0.81 blue:0.75 alpha:1.0];
     self.clipsToBounds = YES;
-    self.layer.cornerRadius = 24.0;
+    self.layer.cornerRadius = 28.0;
     self.userInteractionEnabled = NO;
     self.posterView = [[[UIImageView alloc] initWithFrame:self.bounds] autorelease];
     self.posterView.userInteractionEnabled = NO;
@@ -977,7 +977,7 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *AppIpaI
                 @"title": @"مرحباً بك في appipairaq",
                 @"subtitle": @"تطبيقات IPA والألعاب المميزة والدعم في مكان واحد.",
                 @"library": @"مكتبة التطبيقات والألعاب",
-                @"help": @"المساعدة & شراء شهادة",
+                @"help": @"للمساعدة & شراء شهادة",
                 @"thanks": @"شكراً 🖤",
                 @"subscribeContinue": @"اشترك ثم تابع الاستخدام 🖤",
                 @"dontShow": @"لا تظهر هذه الرسالة مجدداً",
@@ -1212,11 +1212,11 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
 }
 
 - (void)buildModernInterface {
-    self.view.backgroundColor = UIColor.clearColor;
+    self.view.backgroundColor = [UIColor colorWithWhite:0.0 alpha:0.66];
 
     AppIpaIraqAuroraView *aurora = [AppIpaIraqAuroraView new];
     aurora.translatesAutoresizingMaskIntoConstraints = NO;
-    aurora.alpha = 0.25;
+    aurora.alpha = 0.18;
     [self.view addSubview:aurora];
 
     [NSLayoutConstraint activateConstraints:@[
@@ -1229,7 +1229,7 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
     UIView *topGlow = [UIView new];
     topGlow.translatesAutoresizingMaskIntoConstraints = NO;
     topGlow.userInteractionEnabled = NO;
-    topGlow.alpha = 0.35;
+    topGlow.alpha = 0.24;
     topGlow.backgroundColor = APPIPAIRAQ_PEARL(0.16);
     topGlow.layer.cornerRadius = 100;
     topGlow.layer.shadowColor = APPIPAIRAQ_SILVER(1.0).CGColor;
@@ -1274,7 +1274,7 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
     self.logoShell = logoShell;
     logoShell.translatesAutoresizingMaskIntoConstraints = NO;
     logoShell.backgroundColor = APPIPAIRAQ_PARCHMENT(0.42);
-    logoShell.layer.cornerRadius = 32;
+    logoShell.layer.cornerRadius = 35;
     logoShell.layer.shadowColor = APPIPAIRAQ_SILVER(1.0).CGColor;
     logoShell.layer.shadowOpacity = 0.36;
     logoShell.layer.shadowRadius = 26;
@@ -1286,7 +1286,7 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
 
     CAGradientLayer *ringGrad = [CAGradientLayer layer];
     ringGrad.type = kCAGradientLayerConic;
-    ringGrad.frame = CGRectMake(0, 0, 112, 112);
+    ringGrad.frame = CGRectMake(0, 0, 124, 124);
     ringGrad.colors = @[
         (id)APPIPAIRAQ_PEARL(1.0).CGColor,
         (id)APPIPAIRAQ_STEEL(1.0).CGColor,
@@ -1308,7 +1308,7 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
     ringMask.lineWidth = 3.2;
     ringMask.path =
         [UIBezierPath bezierPathWithRoundedRect:CGRectInset(ringGrad.bounds, 1.6, 1.6)
-                                    cornerRadius:30.4].CGPath;
+                                    cornerRadius:33.4].CGPath;
     ringGrad.mask = ringMask;
     [logoShell.layer addSublayer:ringGrad];
     self.ringGradient = ringGrad;
@@ -1497,13 +1497,13 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
 
         [logoShell.topAnchor constraintEqualToAnchor:ornament.bottomAnchor constant:12],
         [logoShell.centerXAnchor constraintEqualToAnchor:self.panel.centerXAnchor],
-        [logoShell.widthAnchor constraintEqualToConstant:112],
-        [logoShell.heightAnchor constraintEqualToConstant:112],
+        [logoShell.widthAnchor constraintEqualToConstant:124],
+        [logoShell.heightAnchor constraintEqualToConstant:124],
 
-        [self.videoView.topAnchor constraintEqualToAnchor:logoShell.topAnchor constant:8],
-        [self.videoView.bottomAnchor constraintEqualToAnchor:logoShell.bottomAnchor constant:-8],
-        [self.videoView.leadingAnchor constraintEqualToAnchor:logoShell.leadingAnchor constant:8],
-        [self.videoView.trailingAnchor constraintEqualToAnchor:logoShell.trailingAnchor constant:-8],
+        [self.videoView.topAnchor constraintEqualToAnchor:logoShell.topAnchor constant:7],
+        [self.videoView.bottomAnchor constraintEqualToAnchor:logoShell.bottomAnchor constant:-7],
+        [self.videoView.leadingAnchor constraintEqualToAnchor:logoShell.leadingAnchor constant:7],
+        [self.videoView.trailingAnchor constraintEqualToAnchor:logoShell.trailingAnchor constant:-7],
 
         [self.languageButton.trailingAnchor constraintEqualToAnchor:self.panel.trailingAnchor constant:-18],
         [self.languageButton.centerYAnchor constraintEqualToAnchor:logoShell.centerYAnchor],
