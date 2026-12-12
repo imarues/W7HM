@@ -94,6 +94,7 @@ static UIImage *AppIpaIraqPreparedPosterImage(void) {
 - (void)startPlayback;
 - (void)stopPlayback;
 @end
+
 @implementation AppIpaIraqVideoView
 + (Class)layerClass { return [AVPlayerLayer class]; }
 - (AVPlayerLayer *)playerLayer { return (AVPlayerLayer *)self.layer; }
@@ -173,8 +174,87 @@ static UIImage *AppIpaIraqPreparedPosterImage(void) {
 }
 @end
 
+
 // ==========================================
 // AppIpaIraq Modern Experience UI
+// ==========================================
+
+// ==========================================
+// Roman / Silver theme (matched to the appipairaq crest)
+// ==========================================
+
+#define APPIPAIRAQ_SILVER(a)    [UIColor colorWithRed:0.76 green:0.78 blue:0.83 alpha:(a)]
+#define APPIPAIRAQ_PEARL(a)     [UIColor colorWithRed:0.96 green:0.96 blue:0.98 alpha:(a)]
+#define APPIPAIRAQ_STEEL(a)     [UIColor colorWithRed:0.52 green:0.55 blue:0.62 alpha:(a)]
+#define APPIPAIRAQ_PARCHMENT(a) [UIColor colorWithRed:0.90 green:0.86 blue:0.79 alpha:(a)]
+#define APPIPAIRAQ_OBSIDIAN(a)  [UIColor colorWithRed:0.07 green:0.07 blue:0.08 alpha:(a)]
+
+// Roman inscription style (Copperplate) with safe fallbacks.
+static UIFont *AppIpaIraqRomanFont(CGFloat size, BOOL bold) {
+    NSArray *names = bold ? @[@"Copperplate-Bold", @"Baskerville-Bold", @"Georgia-Bold"]
+                          : @[@"Copperplate", @"Baskerville", @"Georgia"];
+    for (NSString *name in names) {
+        UIFont *font = [UIFont fontWithName:name size:size];
+        if (font) return font;
+    }
+    return [UIFont systemFontOfSize:size weight:(bold ? UIFontWeightBold : UIFontWeightRegular)];
+}
+
+// Classic book serif for sentences.
+static UIFont *AppIpaIraqBookFont(CGFloat size, BOOL italic) {
+    NSArray *names = italic ? @[@"Baskerville-Italic", @"Georgia-Italic"]
+                            : @[@"Baskerville", @"Georgia"];
+    for (NSString *name in names) {
+        UIFont *font = [UIFont fontWithName:name size:size];
+        if (font) return font;
+    }
+    return [UIFont systemFontOfSize:size weight:UIFontWeightRegular];
+}
+
+// ——— ✦ ——— divider, same motif as under the crest.
+static UIView *AppIpaIraqOrnamentView(void) {
+    UIView *root = [UIView new];
+    root.translatesAutoresizingMaskIntoConstraints = NO;
+    root.userInteractionEnabled = NO;
+
+    UIView *diamond = [UIView new];
+    diamond.translatesAutoresizingMaskIntoConstraints = NO;
+    diamond.backgroundColor = APPIPAIRAQ_OBSIDIAN(0.88);
+    diamond.transform = CGAffineTransformMakeRotation(M_PI_4);
+    diamond.layer.shadowColor = APPIPAIRAQ_PEARL(1.0).CGColor;
+    diamond.layer.shadowOpacity = 1.0;
+    diamond.layer.shadowRadius = 3.0;
+    diamond.layer.shadowOffset = CGSizeZero;
+    [root addSubview:diamond];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [diamond.centerXAnchor constraintEqualToAnchor:root.centerXAnchor],
+        [diamond.centerYAnchor constraintEqualToAnchor:root.centerYAnchor],
+        [diamond.widthAnchor constraintEqualToConstant:7],
+        [diamond.heightAnchor constraintEqualToConstant:7],
+    ]];
+
+    for (int i = 0; i < 2; i++) {
+        UIView *line = [UIView new];
+        line.translatesAutoresizingMaskIntoConstraints = NO;
+        line.backgroundColor = APPIPAIRAQ_STEEL(0.70);
+        [root addSubview:line];
+
+        NSLayoutConstraint *edge =
+            (i == 0) ? [line.trailingAnchor constraintEqualToAnchor:diamond.leadingAnchor constant:-9]
+                     : [line.leadingAnchor constraintEqualToAnchor:diamond.trailingAnchor constant:9];
+        [NSLayoutConstraint activateConstraints:@[
+            edge,
+            [line.centerYAnchor constraintEqualToAnchor:root.centerYAnchor],
+            [line.heightAnchor constraintEqualToConstant:1],
+            [line.widthAnchor constraintEqualToConstant:58],
+        ]];
+    }
+    return root;
+}
+
+// ==========================================
+// Liquid-glass panel (pearl / parchment / silver rim)
 // ==========================================
 
 @interface AppIpaIraqGlassPanel : UIView
@@ -182,7 +262,11 @@ static UIImage *AppIpaIraqPreparedPosterImage(void) {
 @property (nonatomic, strong) CAGradientLayer *borderGradient;
 @property (nonatomic, strong) CAShapeLayer *borderMask;
 @property (nonatomic, strong) CAGradientLayer *shimmerLayer;
+@property (nonatomic, strong) CAGradientLayer *specularLayer;
+@property (nonatomic, strong) CAGradientLayer *depthLayer;
 @end
+
+#define APPIPAIRAQ_PANEL_RADIUS 36.0
 
 @implementation AppIpaIraqGlassPanel
 
@@ -191,46 +275,72 @@ static UIImage *AppIpaIraqPreparedPosterImage(void) {
     if (self) {
         self.translatesAutoresizingMaskIntoConstraints = NO;
         self.backgroundColor = UIColor.clearColor;
-        self.layer.cornerRadius = 34.0;
-        self.layer.shadowColor = [UIColor colorWithRed:0.95 green:0.97 blue:1.00 alpha:1.0].CGColor;
+        self.layer.cornerRadius = APPIPAIRAQ_PANEL_RADIUS;
+        self.layer.shadowColor = APPIPAIRAQ_SILVER(1.0).CGColor;
         self.layer.shadowOpacity = 0.34;
-        self.layer.shadowRadius = 30.0;
-        self.layer.shadowOffset = CGSizeMake(0, 18);
+        self.layer.shadowRadius = 34.0;
+        self.layer.shadowOffset = CGSizeMake(0, 16);
 
-        UIBlurEffect *blur = [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemUltraThinMaterialLight];
+        UIBlurEffect *blur = [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemThinMaterialLight];
         _blurView = [[UIVisualEffectView alloc] initWithEffect:blur];
         _blurView.translatesAutoresizingMaskIntoConstraints = NO;
-        _blurView.layer.cornerRadius = 34.0;
+        _blurView.layer.cornerRadius = APPIPAIRAQ_PANEL_RADIUS;
         _blurView.layer.masksToBounds = YES;
         [self addSubview:_blurView];
 
+        // warm parchment tint (the crest background)
         UIView *tint = [UIView new];
         tint.translatesAutoresizingMaskIntoConstraints = NO;
         tint.userInteractionEnabled = NO;
-        tint.backgroundColor = [UIColor colorWithRed:0.95 green:0.97 blue:1.00 alpha:0.10];
+        tint.backgroundColor = APPIPAIRAQ_PARCHMENT(0.30);
         [_blurView.contentView addSubview:tint];
 
+        // glass depth: bright top, clear middle, steel bottom
+        _depthLayer = [CAGradientLayer layer];
+        _depthLayer.colors = @[
+            (id)[UIColor colorWithWhite:1.0 alpha:0.30].CGColor,
+            (id)[UIColor colorWithWhite:1.0 alpha:0.00].CGColor,
+            (id)APPIPAIRAQ_STEEL(0.18).CGColor
+        ];
+        _depthLayer.locations = @[@0.0, @0.48, @1.0];
+        _depthLayer.startPoint = CGPointMake(0.5, 0.0);
+        _depthLayer.endPoint = CGPointMake(0.5, 1.0);
+        [_blurView.contentView.layer addSublayer:_depthLayer];
+
+        // liquid-glass specular highlight on the upper half
+        _specularLayer = [CAGradientLayer layer];
+        _specularLayer.colors = @[
+            (id)[UIColor colorWithWhite:1.0 alpha:0.52].CGColor,
+            (id)[UIColor colorWithWhite:1.0 alpha:0.16].CGColor,
+            (id)[UIColor colorWithWhite:1.0 alpha:0.00].CGColor
+        ];
+        _specularLayer.locations = @[@0.0, @0.40, @1.0];
+        _specularLayer.startPoint = CGPointMake(0.25, 0.0);
+        _specularLayer.endPoint = CGPointMake(0.75, 1.0);
+        [_blurView.contentView.layer addSublayer:_specularLayer];
+
+        // soft metallic glint that sweeps across the glass
         _shimmerLayer = [CAGradientLayer layer];
         _shimmerLayer.colors = @[
-            (id)[UIColor colorWithRed:0.95 green:0.97 blue:1.00 alpha:0.00].CGColor,
-            (id)[UIColor colorWithRed:0.95 green:0.97 blue:1.00 alpha:0.00].CGColor,
-            (id)[UIColor colorWithRed:0.95 green:0.97 blue:1.00 alpha:0.30].CGColor,
-            (id)[UIColor colorWithRed:0.95 green:0.97 blue:1.00 alpha:0.42].CGColor,
-            (id)[UIColor colorWithRed:0.95 green:0.97 blue:1.00 alpha:0.24].CGColor,
-            (id)[UIColor colorWithRed:0.95 green:0.97 blue:1.00 alpha:0.00].CGColor
+            (id)APPIPAIRAQ_PEARL(0.00).CGColor,
+            (id)APPIPAIRAQ_PEARL(0.16).CGColor,
+            (id)[UIColor colorWithWhite:1.0 alpha:0.46].CGColor,
+            (id)APPIPAIRAQ_PEARL(0.16).CGColor,
+            (id)APPIPAIRAQ_PEARL(0.00).CGColor
         ];
-        _shimmerLayer.locations = @[@0.0, @0.22, @0.42, @0.50, @0.60, @1.0];
-        _shimmerLayer.startPoint = CGPointMake(0, 0.2);
-        _shimmerLayer.endPoint = CGPointMake(1, 0.8);
+        _shimmerLayer.locations = @[@0.0, @0.34, @0.50, @0.66, @1.0];
+        _shimmerLayer.startPoint = CGPointMake(0, 0.25);
+        _shimmerLayer.endPoint = CGPointMake(1, 0.75);
         [_blurView.contentView.layer addSublayer:_shimmerLayer];
 
+        // polished silver rim light
         _borderGradient = [CAGradientLayer layer];
         _borderGradient.colors = @[
-            (id)[UIColor colorWithRed:0.95 green:0.97 blue:1.00 alpha:1.0].CGColor,
-            (id)[UIColor colorWithRed:0.95 green:0.97 blue:1.00 alpha:0.95].CGColor,
-            (id)[UIColor colorWithRed:0.95 green:0.97 blue:1.00 alpha:1.0].CGColor,
-            (id)[UIColor colorWithRed:0.95 green:0.97 blue:1.00 alpha:0.96].CGColor,
-            (id)[UIColor colorWithRed:0.95 green:0.97 blue:1.00 alpha:1.0].CGColor
+            (id)APPIPAIRAQ_PEARL(1.0).CGColor,
+            (id)APPIPAIRAQ_SILVER(0.90).CGColor,
+            (id)APPIPAIRAQ_PEARL(1.0).CGColor,
+            (id)APPIPAIRAQ_STEEL(0.80).CGColor,
+            (id)APPIPAIRAQ_PEARL(1.0).CGColor
         ];
         _borderGradient.locations = @[@0.0, @0.24, @0.52, @0.76, @1.0];
         _borderGradient.startPoint = CGPointMake(0, 0);
@@ -239,7 +349,7 @@ static UIImage *AppIpaIraqPreparedPosterImage(void) {
         _borderMask = [CAShapeLayer layer];
         _borderMask.fillColor = UIColor.clearColor.CGColor;
         _borderMask.strokeColor = UIColor.whiteColor.CGColor;
-        _borderMask.lineWidth = 1.6;
+        _borderMask.lineWidth = 1.8;
         _borderGradient.mask = _borderMask;
         [self.layer addSublayer:_borderGradient];
 
@@ -262,16 +372,19 @@ static UIImage *AppIpaIraqPreparedPosterImage(void) {
     [super layoutSubviews];
 
     self.layer.shadowPath =
-        [UIBezierPath bezierPathWithRoundedRect:self.bounds cornerRadius:34.0].CGPath;
+        [UIBezierPath bezierPathWithRoundedRect:self.bounds cornerRadius:APPIPAIRAQ_PANEL_RADIUS].CGPath;
 
     self.borderGradient.frame = self.bounds;
     self.borderMask.frame = self.bounds;
     self.borderMask.path =
-        [UIBezierPath bezierPathWithRoundedRect:CGRectInset(self.bounds, 0.8, 0.8)
-                                    cornerRadius:33.2].CGPath;
+        [UIBezierPath bezierPathWithRoundedRect:CGRectInset(self.bounds, 0.9, 0.9)
+                                    cornerRadius:APPIPAIRAQ_PANEL_RADIUS - 0.9].CGPath;
 
     CGFloat w = MAX(self.bounds.size.width, 1.0);
-    self.shimmerLayer.frame = CGRectMake(-w * 0.90, 0, w * 0.82, self.bounds.size.height);
+    CGFloat h = self.bounds.size.height;
+    self.depthLayer.frame = self.bounds;
+    self.specularLayer.frame = CGRectMake(0, 0, w, h * 0.46);
+    self.shimmerLayer.frame = CGRectMake(-w * 0.70, 0, w * 0.60, h);
 }
 
 - (void)didMoveToWindow {
@@ -302,18 +415,20 @@ static UIImage *AppIpaIraqPreparedPosterImage(void) {
     endMove.repeatCount = HUGE_VALF;
     [self.borderGradient addAnimation:endMove forKey:@"appipairaq.border.end"];
 
-    CABasicAnimation *sweep = [CABasicAnimation animationWithKeyPath:@"transform.translation.x"];
-    sweep.fromValue = @0;
-    sweep.toValue = @(MAX(self.bounds.size.width, 320.0) * 2.25);
-    sweep.duration = 2.6;
-    sweep.beginTime = CACurrentMediaTime() + 0.5;
+    // glint crosses the glass, then rests, then crosses again
+    CGFloat travel = MAX(self.bounds.size.width, 320.0) * 1.9;
+    CAKeyframeAnimation *sweep = [CAKeyframeAnimation animationWithKeyPath:@"transform.translation.x"];
+    sweep.values = @[@0, @(travel), @(travel)];
+    sweep.keyTimes = @[@0.0, @0.56, @1.0];
+    sweep.duration = 4.8;
+    sweep.beginTime = CACurrentMediaTime() + 0.6;
     sweep.repeatCount = HUGE_VALF;
     sweep.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseInEaseOut];
     [self.shimmerLayer addAnimation:sweep forKey:@"appipairaq.panel.shimmer"];
 
     CABasicAnimation *shadowPulse = [CABasicAnimation animationWithKeyPath:@"shadowOpacity"];
-    shadowPulse.fromValue = @0.22;
-    shadowPulse.toValue = @0.60;
+    shadowPulse.fromValue = @0.20;
+    shadowPulse.toValue = @0.58;
     shadowPulse.duration = 2.2;
     shadowPulse.autoreverses = YES;
     shadowPulse.repeatCount = HUGE_VALF;
@@ -338,10 +453,10 @@ static UIImage *AppIpaIraqPreparedPosterImage(void) {
 
         _gradient = [CAGradientLayer layer];
         _gradient.colors = @[
-            (id)[UIColor colorWithRed:0.012 green:0.006 blue:0.006 alpha:1.0].CGColor,
-            (id)[UIColor colorWithRed:0.145 green:0.012 blue:0.008 alpha:1.0].CGColor,
-            (id)[UIColor colorWithRed:0.310 green:0.025 blue:0.010 alpha:1.0].CGColor,
-            (id)[UIColor colorWithRed:0.045 green:0.012 blue:0.008 alpha:1.0].CGColor
+            (id)[UIColor colorWithRed:0.014 green:0.014 blue:0.017 alpha:1.0].CGColor,
+            (id)[UIColor colorWithRed:0.085 green:0.090 blue:0.105 alpha:1.0].CGColor,
+            (id)[UIColor colorWithRed:0.270 green:0.280 blue:0.310 alpha:1.0].CGColor,
+            (id)[UIColor colorWithRed:0.040 green:0.040 blue:0.047 alpha:1.0].CGColor
         ];
         _gradient.locations = @[@0.0, @0.32, @0.70, @1.0];
         _gradient.startPoint = CGPointMake(0.0, 0.0);
@@ -364,7 +479,7 @@ static UIImage *AppIpaIraqPreparedPosterImage(void) {
             blue.scale = 0.030;
             blue.scaleRange = 0.018;
             blue.alphaSpeed = -0.065;
-            blue.color = [UIColor colorWithRed:1.00 green:0.08 blue:0.01 alpha:0.88].CGColor;
+            blue.color = [UIColor colorWithRed:0.93 green:0.95 blue:1.00 alpha:0.88].CGColor;
 
             CAEmitterCell *gold = [CAEmitterCell emitterCell];
             gold.contents = (__bridge id)dot.CGImage;
@@ -375,7 +490,7 @@ static UIImage *AppIpaIraqPreparedPosterImage(void) {
             gold.scale = 0.024;
             gold.scaleRange = 0.014;
             gold.alphaSpeed = -0.07;
-            gold.color = [UIColor colorWithRed:1.00 green:0.42 blue:0.05 alpha:0.82].CGColor;
+            gold.color = [UIColor colorWithRed:0.97 green:0.92 blue:0.82 alpha:0.80].CGColor;
 
             CAEmitterCell *violet = [CAEmitterCell emitterCell];
             violet.contents = (__bridge id)dot.CGImage;
@@ -386,22 +501,35 @@ static UIImage *AppIpaIraqPreparedPosterImage(void) {
             violet.scale = 0.022;
             violet.scaleRange = 0.012;
             violet.alphaSpeed = -0.06;
-            violet.color = [UIColor colorWithRed:0.72 green:0.02 blue:0.005 alpha:0.72].CGColor;
+            violet.color = [UIColor colorWithRed:0.62 green:0.66 blue:0.74 alpha:0.70].CGColor;
 
-            _emitter.emitterCells = @[blue, gold, violet];
+            // rare warm sword-spark
+            CAEmitterCell *spark = [CAEmitterCell emitterCell];
+            spark.contents = (__bridge id)dot.CGImage;
+            spark.birthRate = 1.4;
+            spark.lifetime = 5.0;
+            spark.velocity = 30.0;
+            spark.velocityRange = 22.0;
+            spark.yAcceleration = -6.0;
+            spark.scale = 0.018;
+            spark.scaleRange = 0.010;
+            spark.alphaSpeed = -0.20;
+            spark.color = [UIColor colorWithRed:1.00 green:0.78 blue:0.45 alpha:0.90].CGColor;
+
+            _emitter.emitterCells = @[blue, gold, violet, spark];
         }
 
         [self.layer addSublayer:_emitter];
 
-        [self addGlowWithColor:[UIColor colorWithRed:0.92 green:0.04 blue:0.01 alpha:0.26]
+        [self addGlowWithColor:[UIColor colorWithRed:0.86 green:0.88 blue:0.95 alpha:0.24]
                         center:CGPointMake(0.10, 0.18)
                           size:330
                          delay:0.0];
-        [self addGlowWithColor:[UIColor colorWithRed:1.00 green:0.30 blue:0.02 alpha:0.23]
+        [self addGlowWithColor:[UIColor colorWithRed:0.96 green:0.90 blue:0.78 alpha:0.20]
                         center:CGPointMake(0.88, 0.14)
                           size:300
                          delay:0.7];
-        [self addGlowWithColor:[UIColor colorWithRed:0.48 green:0.01 blue:0.00 alpha:0.24]
+        [self addGlowWithColor:[UIColor colorWithRed:0.55 green:0.60 blue:0.70 alpha:0.24]
                         center:CGPointMake(0.66, 0.86)
                           size:360
                          delay:1.3];
@@ -481,10 +609,10 @@ static UIImage *AppIpaIraqPreparedPosterImage(void) {
 
     CABasicAnimation *shift = [CABasicAnimation animationWithKeyPath:@"colors"];
     shift.toValue = @[
-        (id)[UIColor colorWithRed:0.055 green:0.005 blue:0.004 alpha:1.0].CGColor,
-        (id)[UIColor colorWithRed:0.390 green:0.018 blue:0.006 alpha:1.0].CGColor,
-        (id)[UIColor colorWithRed:0.180 green:0.010 blue:0.004 alpha:1.0].CGColor,
-        (id)[UIColor colorWithRed:0.075 green:0.018 blue:0.008 alpha:1.0].CGColor
+        (id)[UIColor colorWithRed:0.045 green:0.045 blue:0.055 alpha:1.0].CGColor,
+        (id)[UIColor colorWithRed:0.310 green:0.320 blue:0.370 alpha:1.0].CGColor,
+        (id)[UIColor colorWithRed:0.120 green:0.125 blue:0.145 alpha:1.0].CGColor,
+        (id)[UIColor colorWithRed:0.060 green:0.060 blue:0.070 alpha:1.0].CGColor
     ];
     shift.duration = 4.4;
     shift.autoreverses = YES;
@@ -548,6 +676,8 @@ static UIImage *AppIpaIraqPreparedPosterImage(void) {
 @property (nonatomic, strong) UILabel *detailLabel;
 @property (nonatomic, strong) UIImageView *chevron;
 @property (nonatomic, strong) CAGradientLayer *accent;
+@property (nonatomic, strong) CAGradientLayer *sheen;
+@property (nonatomic, strong) CAGradientLayer *glint;
 @end
 
 @implementation AppIpaIraqActionButton
@@ -563,16 +693,41 @@ static UIImage *AppIpaIraqPreparedPosterImage(void) {
         _surface = [UIView new];
         _surface.translatesAutoresizingMaskIntoConstraints = NO;
         _surface.userInteractionEnabled = NO;
-        _surface.backgroundColor = [UIColor colorWithRed:1.0 green:1.0 blue:1.0 alpha:0.19];
-        _surface.layer.cornerRadius = 20;
-        _surface.layer.borderWidth = 1;
-        _surface.layer.borderColor = [UIColor colorWithRed:1.0 green:1.0 blue:1.0 alpha:0.44].CGColor;
+        _surface.backgroundColor = [UIColor colorWithWhite:1.0 alpha:0.26];
+        _surface.layer.cornerRadius = 22;
+        _surface.layer.borderWidth = 1.2;
+        _surface.layer.borderColor = APPIPAIRAQ_PEARL(0.80).CGColor;
+        _surface.clipsToBounds = YES;
         [self addSubview:_surface];
+
+        // glass highlight on the upper half
+        _sheen = [CAGradientLayer layer];
+        _sheen.colors = @[
+            (id)[UIColor colorWithWhite:1.0 alpha:0.46].CGColor,
+            (id)[UIColor colorWithWhite:1.0 alpha:0.00].CGColor
+        ];
+        _sheen.startPoint = CGPointMake(0.5, 0.0);
+        _sheen.endPoint = CGPointMake(0.5, 1.0);
+        [_surface.layer addSublayer:_sheen];
+
+        // metallic glint that slides across now and then
+        _glint = [CAGradientLayer layer];
+        _glint.colors = @[
+            (id)[UIColor colorWithWhite:1.0 alpha:0.00].CGColor,
+            (id)[UIColor colorWithWhite:1.0 alpha:0.62].CGColor,
+            (id)[UIColor colorWithWhite:1.0 alpha:0.00].CGColor
+        ];
+        _glint.locations = @[@0.0, @0.5, @1.0];
+        _glint.startPoint = CGPointMake(0.0, 0.3);
+        _glint.endPoint = CGPointMake(1.0, 0.7);
+        [_surface.layer addSublayer:_glint];
 
         UIView *iconContainer = [UIView new];
         iconContainer.translatesAutoresizingMaskIntoConstraints = NO;
         iconContainer.userInteractionEnabled = NO;
-        iconContainer.layer.cornerRadius = 15;
+        iconContainer.layer.cornerRadius = 16;
+        iconContainer.layer.borderWidth = 1;
+        iconContainer.layer.borderColor = APPIPAIRAQ_PEARL(0.95).CGColor;
         iconContainer.clipsToBounds = YES;
         [_surface addSubview:iconContainer];
 
@@ -586,29 +741,31 @@ static UIImage *AppIpaIraqPreparedPosterImage(void) {
             [UIImageSymbolConfiguration configurationWithPointSize:18 weight:UIImageSymbolWeightSemibold];
         _iconView = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:systemIcon withConfiguration:cfg]];
         _iconView.translatesAutoresizingMaskIntoConstraints = NO;
-        _iconView.tintColor = UIColor.whiteColor;
+        _iconView.tintColor = APPIPAIRAQ_OBSIDIAN(0.92);
         _iconView.contentMode = UIViewContentModeScaleAspectFit;
         [iconContainer addSubview:_iconView];
 
         _mainLabel = [UILabel new];
         _mainLabel.translatesAutoresizingMaskIntoConstraints = NO;
         _mainLabel.text = title;
-        _mainLabel.textColor = [UIColor colorWithWhite:0.10 alpha:1.0];
-        _mainLabel.font = [UIFont systemFontOfSize:16 weight:UIFontWeightSemibold];
+        _mainLabel.textColor = APPIPAIRAQ_OBSIDIAN(1.0);
+        _mainLabel.font = AppIpaIraqRomanFont(14.5, YES);
+        _mainLabel.adjustsFontSizeToFitWidth = YES;
+        _mainLabel.minimumScaleFactor = 0.75;
         _mainLabel.textAlignment = NSTextAlignmentRight;
         [_surface addSubview:_mainLabel];
 
         _detailLabel = [UILabel new];
         _detailLabel.translatesAutoresizingMaskIntoConstraints = NO;
         _detailLabel.text = detail;
-        _detailLabel.textColor = [UIColor colorWithWhite:0.30 alpha:1.0];
-        _detailLabel.font = [UIFont systemFontOfSize:11 weight:UIFontWeightMedium];
+        _detailLabel.textColor = [UIColor colorWithWhite:0.28 alpha:1.0];
+        _detailLabel.font = AppIpaIraqRomanFont(10.5, NO);
         _detailLabel.textAlignment = NSTextAlignmentRight;
         [_surface addSubview:_detailLabel];
 
         _chevron = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"chevron.left"]];
         _chevron.translatesAutoresizingMaskIntoConstraints = NO;
-        _chevron.tintColor = [UIColor colorWithWhite:0.33 alpha:1.0];
+        _chevron.tintColor = [UIColor colorWithWhite:0.30 alpha:1.0];
         [_surface addSubview:_chevron];
 
         [NSLayoutConstraint activateConstraints:@[
@@ -619,16 +776,16 @@ static UIImage *AppIpaIraqPreparedPosterImage(void) {
 
             [iconContainer.trailingAnchor constraintEqualToAnchor:_surface.trailingAnchor constant:-12],
             [iconContainer.centerYAnchor constraintEqualToAnchor:_surface.centerYAnchor],
-            [iconContainer.widthAnchor constraintEqualToConstant:48],
-            [iconContainer.heightAnchor constraintEqualToConstant:48],
+            [iconContainer.widthAnchor constraintEqualToConstant:44],
+            [iconContainer.heightAnchor constraintEqualToConstant:44],
 
             [_iconView.centerXAnchor constraintEqualToAnchor:iconContainer.centerXAnchor],
             [_iconView.centerYAnchor constraintEqualToAnchor:iconContainer.centerYAnchor],
-            [_iconView.widthAnchor constraintEqualToConstant:23],
-            [_iconView.heightAnchor constraintEqualToConstant:23],
+            [_iconView.widthAnchor constraintEqualToConstant:22],
+            [_iconView.heightAnchor constraintEqualToConstant:22],
 
             [_mainLabel.trailingAnchor constraintEqualToAnchor:iconContainer.leadingAnchor constant:-12],
-            [_mainLabel.topAnchor constraintEqualToAnchor:_surface.topAnchor constant:14],
+            [_mainLabel.topAnchor constraintEqualToAnchor:_surface.topAnchor constant:13],
             [_mainLabel.leadingAnchor constraintGreaterThanOrEqualToAnchor:_chevron.trailingAnchor constant:10],
 
             [_detailLabel.trailingAnchor constraintEqualToAnchor:_mainLabel.trailingAnchor],
@@ -650,12 +807,30 @@ static UIImage *AppIpaIraqPreparedPosterImage(void) {
     [super layoutSubviews];
     UIView *iconContainer = self.iconView.superview;
     self.accent.frame = iconContainer.bounds;
+    self.sheen.frame = CGRectMake(0, 0, self.bounds.size.width, self.bounds.size.height * 0.5);
+    self.glint.frame = CGRectMake(-70, 0, 70, self.bounds.size.height);
+}
+
+- (void)didMoveToWindow {
+    [super didMoveToWindow];
+    if (!self.window) return;
+
+    [self.glint removeAnimationForKey:@"appipairaq.btn.glint"];
+    CGFloat travel = MAX(self.bounds.size.width, 300.0) + 150.0;
+    CAKeyframeAnimation *sweep = [CAKeyframeAnimation animationWithKeyPath:@"transform.translation.x"];
+    sweep.values = @[@0, @(travel), @(travel)];
+    sweep.keyTimes = @[@0.0, @0.42, @1.0];
+    sweep.duration = 5.4;
+    sweep.repeatCount = HUGE_VALF;
+    sweep.beginTime = CACurrentMediaTime() + 1.1 + (CGFloat)(self.hash % 3) * 0.7;
+    sweep.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseInEaseOut];
+    [self.glint addAnimation:sweep forKey:@"appipairaq.btn.glint"];
 }
 
 - (void)pressDown {
     [UIView animateWithDuration:0.12 animations:^{
         self.transform = CGAffineTransformMakeScale(0.975, 0.975);
-        self.surface.backgroundColor = [UIColor colorWithRed:1.0 green:1.0 blue:1.0 alpha:0.35];
+        self.surface.backgroundColor = [UIColor colorWithWhite:1.0 alpha:0.44];
     }];
 }
 
@@ -665,7 +840,7 @@ static UIImage *AppIpaIraqPreparedPosterImage(void) {
                         options:UIViewAnimationOptionCurveEaseOut
                      animations:^{
         self.transform = CGAffineTransformIdentity;
-        self.surface.backgroundColor = [UIColor colorWithRed:1.0 green:1.0 blue:1.0 alpha:0.19];
+        self.surface.backgroundColor = [UIColor colorWithWhite:1.0 alpha:0.26];
     } completion:nil];
 }
 
@@ -829,6 +1004,9 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
 @property (nonatomic, strong) AppIpaIraqGlassPanel *panel;
 @property (nonatomic, strong) AppIpaIraqVideoView *videoView;
 @property (nonatomic, strong) UIView *logoShell;
+@property (nonatomic, strong) CAGradientLayer *ringGradient;
+@property (nonatomic, strong) CAGradientLayer *ctaGradient;
+@property (nonatomic, strong) CAGradientLayer *ctaGlint;
 @property (nonatomic, strong) UISwitch *hideSwitch;
 @property (nonatomic, strong) UIButton *languageButton;
 @property (nonatomic, strong) UILabel *titleLabel;
@@ -875,6 +1053,10 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
 - (void)viewDidLayoutSubviews {
     [super viewDidLayoutSubviews];
     [self removeHeaderCloseAffordances];
+
+    CGRect cta = self.thanksButton.bounds;
+    self.ctaGradient.frame = cta;
+    self.ctaGlint.frame = CGRectMake(-80, 0, 80, cta.size.height);
 }
 
 - (void)removeHeaderCloseAffordances {
@@ -919,12 +1101,12 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
     UIView *topGlow = [UIView new];
     topGlow.translatesAutoresizingMaskIntoConstraints = NO;
     topGlow.userInteractionEnabled = NO;
-    topGlow.alpha = 0.25;
-    topGlow.backgroundColor = [UIColor colorWithRed:0.92 green:0.07 blue:0.015 alpha:0.13];
+    topGlow.alpha = 0.35;
+    topGlow.backgroundColor = APPIPAIRAQ_PEARL(0.16);
     topGlow.layer.cornerRadius = 100;
-    topGlow.layer.shadowColor = [UIColor colorWithRed:1.00 green:0.16 blue:0.02 alpha:1.0].CGColor;
-    topGlow.layer.shadowOpacity = 0.35;
-    topGlow.layer.shadowRadius = 50;
+    topGlow.layer.shadowColor = APPIPAIRAQ_SILVER(1.0).CGColor;
+    topGlow.layer.shadowOpacity = 0.50;
+    topGlow.layer.shadowRadius = 56;
     [self.view addSubview:topGlow];
 
     self.panel = [AppIpaIraqGlassPanel new];
@@ -934,94 +1116,137 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
                                 CGAffineTransformMakeScale(0.94, 0.94));
     [self.view addSubview:self.panel];
 
-    UILabel *badge = [UILabel new];
-    badge.translatesAutoresizingMaskIntoConstraints = NO;
-    badge.text = @"  appipairaq  ";
-    badge.semanticContentAttribute = UISemanticContentAttributeForceLeftToRight;
-    badge.font = [UIFont systemFontOfSize:11 weight:UIFontWeightBold];
-    badge.textColor = [UIColor colorWithWhite:0.15 alpha:1.0];
-    badge.textAlignment = NSTextAlignmentCenter;
-    badge.backgroundColor = [UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:0.24];
-    badge.layer.cornerRadius = 12;
-    badge.layer.masksToBounds = YES;
-    [self.panel addSubview:badge];
+    // ---- wordmark: appipairaq (Roman inscription face, engraved look) ----
+    NSShadow *emboss = [NSShadow new];
+    emboss.shadowColor = APPIPAIRAQ_PEARL(0.95);
+    emboss.shadowOffset = CGSizeMake(0, 1.2);
+    emboss.shadowBlurRadius = 0.6;
 
+    UILabel *wordmark = [UILabel new];
+    wordmark.translatesAutoresizingMaskIntoConstraints = NO;
+    wordmark.semanticContentAttribute = UISemanticContentAttributeForceLeftToRight;
+    wordmark.textAlignment = NSTextAlignmentCenter;
+    wordmark.adjustsFontSizeToFitWidth = YES;
+    wordmark.minimumScaleFactor = 0.6;
+    wordmark.attributedText =
+        [[NSAttributedString alloc] initWithString:@"appipairaq"
+                                        attributes:@{
+            NSFontAttributeName: AppIpaIraqRomanFont(31, YES),
+            NSForegroundColorAttributeName: APPIPAIRAQ_OBSIDIAN(1.0),
+            NSKernAttributeName: @(2.6),
+            NSShadowAttributeName: emboss
+        }];
+    [self.panel addSubview:wordmark];
+
+    UIView *ornament = AppIpaIraqOrnamentView();
+    [self.panel addSubview:ornament];
+
+    // ---- logo medallion with a rotating polished-silver rim ----
     UIView *logoShell = [UIView new];
     self.logoShell = logoShell;
     logoShell.translatesAutoresizingMaskIntoConstraints = NO;
-    logoShell.backgroundColor = [UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:0.42];
-    logoShell.layer.cornerRadius = 30;
-    logoShell.layer.borderWidth = 1;
-    logoShell.layer.borderColor = [UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:0.42].CGColor;
-    logoShell.layer.shadowColor = [UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:1.0].CGColor;
-    logoShell.layer.shadowOpacity = 0.32;
-    logoShell.layer.shadowRadius = 24;
+    logoShell.backgroundColor = APPIPAIRAQ_PARCHMENT(0.42);
+    logoShell.layer.cornerRadius = 32;
+    logoShell.layer.shadowColor = APPIPAIRAQ_SILVER(1.0).CGColor;
+    logoShell.layer.shadowOpacity = 0.36;
+    logoShell.layer.shadowRadius = 26;
     logoShell.layer.shadowOffset = CGSizeZero;
     [self.panel addSubview:logoShell];
 
     self.videoView = [AppIpaIraqVideoView new];
     [logoShell addSubview:self.videoView];
 
-    CAShapeLayer *ring = [CAShapeLayer layer];
-    ring.fillColor = UIColor.clearColor.CGColor;
-    ring.strokeColor = [UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:0.88].CGColor;
-    ring.lineWidth = 1.2;
-    ring.lineDashPattern = @[@5, @6];
-    ring.frame = CGRectMake(0, 0, 118, 118);
-    ring.path = [UIBezierPath bezierPathWithOvalInRect:CGRectInset(ring.bounds, 3, 3)].CGPath;
-    [logoShell.layer addSublayer:ring];
+    CAGradientLayer *ringGrad = [CAGradientLayer layer];
+    ringGrad.type = kCAGradientLayerConic;
+    ringGrad.frame = CGRectMake(0, 0, 112, 112);
+    ringGrad.colors = @[
+        (id)APPIPAIRAQ_PEARL(1.0).CGColor,
+        (id)APPIPAIRAQ_STEEL(1.0).CGColor,
+        (id)[UIColor colorWithWhite:0.22 alpha:1.0].CGColor,
+        (id)APPIPAIRAQ_STEEL(1.0).CGColor,
+        (id)APPIPAIRAQ_PEARL(1.0).CGColor,
+        (id)APPIPAIRAQ_STEEL(1.0).CGColor,
+        (id)[UIColor colorWithWhite:0.22 alpha:1.0].CGColor,
+        (id)APPIPAIRAQ_STEEL(1.0).CGColor,
+        (id)APPIPAIRAQ_PEARL(1.0).CGColor
+    ];
+    ringGrad.startPoint = CGPointMake(0.5, 0.5);
+    ringGrad.endPoint = CGPointMake(0.5, 0.0);
 
-    CABasicAnimation *rotate = [CABasicAnimation animationWithKeyPath:@"transform.rotation.z"];
-    rotate.fromValue = @0;
-    rotate.toValue = @(M_PI * 2.0);
-    rotate.duration = 4.2;
-    rotate.repeatCount = HUGE_VALF;
-    [ring addAnimation:rotate forKey:@"appipairaq.logo.ring"];
+    CAShapeLayer *ringMask = [CAShapeLayer layer];
+    ringMask.frame = ringGrad.bounds;
+    ringMask.fillColor = UIColor.clearColor.CGColor;
+    ringMask.strokeColor = UIColor.whiteColor.CGColor;
+    ringMask.lineWidth = 3.2;
+    ringMask.path =
+        [UIBezierPath bezierPathWithRoundedRect:CGRectInset(ringGrad.bounds, 1.6, 1.6)
+                                    cornerRadius:30.4].CGPath;
+    ringGrad.mask = ringMask;
+    [logoShell.layer addSublayer:ringGrad];
+    self.ringGradient = ringGrad;
 
-    CABasicAnimation *ringBreath = [CABasicAnimation animationWithKeyPath:@"opacity"];
-    ringBreath.fromValue = @0.38;
-    ringBreath.toValue = @1.0;
-    ringBreath.duration = 1.25;
-    ringBreath.autoreverses = YES;
-    ringBreath.repeatCount = HUGE_VALF;
-    [ring addAnimation:ringBreath forKey:@"appipairaq.logo.ring.breathe"];
+    CAKeyframeAnimation *spin = [CAKeyframeAnimation animationWithKeyPath:@"endPoint"];
+    spin.values = @[
+        [NSValue valueWithCGPoint:CGPointMake(0.50, 0.00)],
+        [NSValue valueWithCGPoint:CGPointMake(0.85, 0.15)],
+        [NSValue valueWithCGPoint:CGPointMake(1.00, 0.50)],
+        [NSValue valueWithCGPoint:CGPointMake(0.85, 0.85)],
+        [NSValue valueWithCGPoint:CGPointMake(0.50, 1.00)],
+        [NSValue valueWithCGPoint:CGPointMake(0.15, 0.85)],
+        [NSValue valueWithCGPoint:CGPointMake(0.00, 0.50)],
+        [NSValue valueWithCGPoint:CGPointMake(0.15, 0.15)],
+        [NSValue valueWithCGPoint:CGPointMake(0.50, 0.00)]
+    ];
+    spin.duration = 6.0;
+    spin.repeatCount = HUGE_VALF;
+    [ringGrad addAnimation:spin forKey:@"appipairaq.logo.ring"];
 
+    // ---- language pill ----
     self.languageButton = [UIButton buttonWithType:UIButtonTypeSystem];
     self.languageButton.translatesAutoresizingMaskIntoConstraints = NO;
-    self.languageButton.tintColor = UIColor.whiteColor;
-    self.languageButton.backgroundColor = [UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:0.48];
+    self.languageButton.tintColor = APPIPAIRAQ_OBSIDIAN(1.0);
+    self.languageButton.backgroundColor = [UIColor colorWithWhite:1.0 alpha:0.34];
     self.languageButton.layer.cornerRadius = 18;
     self.languageButton.layer.borderWidth = 1;
-    self.languageButton.layer.borderColor = [UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:0.34].CGColor;
-    self.languageButton.titleLabel.font = [UIFont systemFontOfSize:11 weight:UIFontWeightBold];
-    [self.languageButton setTitleColor:[UIColor colorWithWhite:0.15 alpha:1.0] forState:UIControlStateNormal];
+    self.languageButton.layer.borderColor = APPIPAIRAQ_PEARL(0.85).CGColor;
+    self.languageButton.titleLabel.font = AppIpaIraqRomanFont(11, YES);
+    [self.languageButton setTitleColor:APPIPAIRAQ_OBSIDIAN(1.0) forState:UIControlStateNormal];
     [self.languageButton addTarget:self action:@selector(showLanguagePicker)
                   forControlEvents:UIControlEventTouchUpInside];
     [self.panel addSubview:self.languageButton];
 
+    // ---- welcome line + subtitle ----
     self.titleLabel = [UILabel new];
     self.titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    self.titleLabel.textColor = [UIColor colorWithWhite:0.08 alpha:1.0];
-    self.titleLabel.font = [UIFont systemFontOfSize:26 weight:UIFontWeightBold];
+    self.titleLabel.textColor = APPIPAIRAQ_OBSIDIAN(0.92);
+    self.titleLabel.font = AppIpaIraqRomanFont(16, YES);
     self.titleLabel.textAlignment = NSTextAlignmentCenter;
+    self.titleLabel.numberOfLines = 2;
+    self.titleLabel.adjustsFontSizeToFitWidth = YES;
+    self.titleLabel.minimumScaleFactor = 0.8;
     [self.panel addSubview:self.titleLabel];
 
     self.subtitleLabel = [UILabel new];
     self.subtitleLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    self.subtitleLabel.textColor = [UIColor colorWithWhite:0.27 alpha:1.0];
-    self.subtitleLabel.font = [UIFont systemFontOfSize:13.5 weight:UIFontWeightRegular];
+    self.subtitleLabel.textColor = [UIColor colorWithWhite:0.22 alpha:1.0];
+    self.subtitleLabel.font = AppIpaIraqBookFont(14, YES);
     self.subtitleLabel.textAlignment = NSTextAlignmentCenter;
     self.subtitleLabel.numberOfLines = 0;
     [self.panel addSubview:self.subtitleLabel];
+
+    // ---- action buttons (polished silver icon plates) ----
+    NSArray *metal = @[
+        (id)APPIPAIRAQ_PEARL(1.0).CGColor,
+        (id)APPIPAIRAQ_SILVER(1.0).CGColor,
+        (id)APPIPAIRAQ_STEEL(1.0).CGColor,
+        (id)APPIPAIRAQ_SILVER(1.0).CGColor
+    ];
 
     self.libraryButton =
         [[AppIpaIraqActionButton alloc] initWithTitle:@""
                                           detail:@"@ipappiraq"
                                       systemIcon:@"gamecontroller.fill"
-                                    accentColors:@[
-                                        (id)[UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:1.0].CGColor,
-                                        (id)[UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:1.0].CGColor
-                                    ]];
+                                    accentColors:metal];
     [self.libraryButton addTarget:self action:@selector(openLibrary)
                   forControlEvents:UIControlEventTouchUpInside];
     [self.panel addSubview:self.libraryButton];
@@ -1030,59 +1255,94 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
         [[AppIpaIraqActionButton alloc] initWithTitle:@""
                                           detail:@"@vipmahd"
                                       systemIcon:@"doc.badge.checkmark"
-                                    accentColors:@[
-                                        (id)[UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:1.0].CGColor,
-                                        (id)[UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:1.0].CGColor
-                                    ]];
+                                    accentColors:metal];
     [self.helpButton addTarget:self action:@selector(openHelp)
                   forControlEvents:UIControlEventTouchUpInside];
     [self.panel addSubview:self.helpButton];
 
+    // ---- primary CTA: brushed-silver pill with a travelling glint ----
     self.thanksButton = [UIButton buttonWithType:UIButtonTypeSystem];
     self.thanksButton.translatesAutoresizingMaskIntoConstraints = NO;
-    self.thanksButton.backgroundColor = [UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:0.46];
-    self.thanksButton.layer.cornerRadius = 18;
-    self.thanksButton.layer.borderWidth = 1;
-    self.thanksButton.layer.borderColor = [UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:0.30].CGColor;
-    self.thanksButton.titleLabel.font = [UIFont systemFontOfSize:16 weight:UIFontWeightSemibold];
-    [self.thanksButton setTitleColor:[UIColor colorWithWhite:0.12 alpha:1.0] forState:UIControlStateNormal];
+    self.thanksButton.layer.cornerRadius = 20;
+    self.thanksButton.layer.masksToBounds = YES;
+    self.thanksButton.layer.borderWidth = 1.4;
+    self.thanksButton.layer.borderColor = APPIPAIRAQ_PEARL(1.0).CGColor;
+    self.thanksButton.titleLabel.font = AppIpaIraqRomanFont(15, YES);
+    [self.thanksButton setTitleColor:APPIPAIRAQ_OBSIDIAN(1.0) forState:UIControlStateNormal];
     [self.thanksButton addTarget:self action:@selector(primaryCTAAction) forControlEvents:UIControlEventTouchUpInside];
     [self.panel addSubview:self.thanksButton];
 
+    self.ctaGradient = [CAGradientLayer layer];
+    self.ctaGradient.colors = @[
+        (id)APPIPAIRAQ_PEARL(1.0).CGColor,
+        (id)APPIPAIRAQ_SILVER(1.0).CGColor,
+        (id)[UIColor colorWithRed:0.97 green:0.97 blue:0.99 alpha:1.0].CGColor,
+        (id)[UIColor colorWithRed:0.66 green:0.69 blue:0.76 alpha:1.0].CGColor,
+        (id)APPIPAIRAQ_PEARL(1.0).CGColor
+    ];
+    self.ctaGradient.locations = @[@0.0, @0.28, @0.50, @0.78, @1.0];
+    self.ctaGradient.startPoint = CGPointMake(0, 0);
+    self.ctaGradient.endPoint = CGPointMake(1, 1);
+    [self.thanksButton.layer insertSublayer:self.ctaGradient atIndex:0];
+
+    self.ctaGlint = [CAGradientLayer layer];
+    self.ctaGlint.colors = @[
+        (id)[UIColor colorWithWhite:1.0 alpha:0.00].CGColor,
+        (id)[UIColor colorWithWhite:1.0 alpha:0.75].CGColor,
+        (id)[UIColor colorWithWhite:1.0 alpha:0.00].CGColor
+    ];
+    self.ctaGlint.locations = @[@0.0, @0.5, @1.0];
+    self.ctaGlint.startPoint = CGPointMake(0.0, 0.3);
+    self.ctaGlint.endPoint = CGPointMake(1.0, 0.7);
+    [self.thanksButton.layer insertSublayer:self.ctaGlint atIndex:1];
+
+    CAKeyframeAnimation *ctaSweep = [CAKeyframeAnimation animationWithKeyPath:@"transform.translation.x"];
+    ctaSweep.values = @[@0, @900, @900];
+    ctaSweep.keyTimes = @[@0.0, @0.50, @1.0];
+    ctaSweep.duration = 4.2;
+    ctaSweep.repeatCount = HUGE_VALF;
+    ctaSweep.beginTime = CACurrentMediaTime() + 1.2;
+    ctaSweep.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseInEaseOut];
+    [self.ctaGlint addAnimation:ctaSweep forKey:@"appipairaq.cta.glint"];
+
+    // ---- "don't show again" row ----
     UIView *preference = [UIView new];
     preference.translatesAutoresizingMaskIntoConstraints = NO;
-    preference.backgroundColor = [UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:0.40];
+    preference.backgroundColor = [UIColor colorWithWhite:1.0 alpha:0.30];
     preference.layer.cornerRadius = 18;
     preference.layer.borderWidth = 1;
-    preference.layer.borderColor = [UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:0.24].CGColor;
+    preference.layer.borderColor = APPIPAIRAQ_PEARL(0.70).CGColor;
     [self.panel addSubview:preference];
 
     UIImageView *eye =
         [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"eye.slash.fill"]];
     eye.translatesAutoresizingMaskIntoConstraints = NO;
-    eye.tintColor = [UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:1.0];
+    eye.tintColor = [UIColor colorWithWhite:0.30 alpha:1.0];
     [preference addSubview:eye];
 
     self.preferenceLabel = [UILabel new];
     self.preferenceLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    self.preferenceLabel.textColor = [UIColor colorWithWhite:0.17 alpha:1.0];
-    self.preferenceLabel.font = [UIFont systemFontOfSize:13 weight:UIFontWeightMedium];
+    self.preferenceLabel.textColor = [UIColor colorWithWhite:0.15 alpha:1.0];
+    self.preferenceLabel.font = AppIpaIraqBookFont(13, NO);
     self.preferenceLabel.numberOfLines = 2;
     [preference addSubview:self.preferenceLabel];
 
     self.hideSwitch = [UISwitch new];
     self.hideSwitch.translatesAutoresizingMaskIntoConstraints = NO;
     self.hideSwitch.on = NO;
-    self.hideSwitch.onTintColor =
-        [UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:1.0];
+    self.hideSwitch.onTintColor = [UIColor colorWithRed:0.42 green:0.46 blue:0.54 alpha:1.0];
     [preference addSubview:self.hideSwitch];
 
     self.footerLabel = [UILabel new];
     self.footerLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    self.footerLabel.text = @"appipairaq  •  DESIGNED FOR iOS";
-    self.footerLabel.textColor = [UIColor colorWithWhite:0.33 alpha:1.0];
-    self.footerLabel.font = [UIFont systemFontOfSize:9.5 weight:UIFontWeightSemibold];
     self.footerLabel.textAlignment = NSTextAlignmentCenter;
+    self.footerLabel.attributedText =
+        [[NSAttributedString alloc] initWithString:@"appipairaq  \u2726  DESIGNED FOR iOS"
+                                        attributes:@{
+            NSFontAttributeName: AppIpaIraqRomanFont(9.5, YES),
+            NSForegroundColorAttributeName: APPIPAIRAQ_OBSIDIAN(0.55),
+            NSKernAttributeName: @(1.6)
+        }];
     [self.panel addSubview:self.footerLabel];
 
     [NSLayoutConstraint activateConstraints:@[
@@ -1097,19 +1357,24 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
         [self.panel.topAnchor constraintGreaterThanOrEqualToAnchor:self.view.safeAreaLayoutGuide.topAnchor constant:8],
         [self.panel.bottomAnchor constraintLessThanOrEqualToAnchor:self.view.safeAreaLayoutGuide.bottomAnchor constant:-8],
 
-        [badge.topAnchor constraintEqualToAnchor:self.panel.topAnchor constant:18],
-        [badge.centerXAnchor constraintEqualToAnchor:self.panel.centerXAnchor],
-        [badge.heightAnchor constraintEqualToConstant:24],
+        [wordmark.topAnchor constraintEqualToAnchor:self.panel.topAnchor constant:20],
+        [wordmark.leadingAnchor constraintEqualToAnchor:self.panel.leadingAnchor constant:20],
+        [wordmark.trailingAnchor constraintEqualToAnchor:self.panel.trailingAnchor constant:-20],
 
-        [logoShell.topAnchor constraintEqualToAnchor:badge.bottomAnchor constant:14],
+        [ornament.topAnchor constraintEqualToAnchor:wordmark.bottomAnchor constant:6],
+        [ornament.centerXAnchor constraintEqualToAnchor:self.panel.centerXAnchor],
+        [ornament.widthAnchor constraintEqualToConstant:160],
+        [ornament.heightAnchor constraintEqualToConstant:10],
+
+        [logoShell.topAnchor constraintEqualToAnchor:ornament.bottomAnchor constant:12],
         [logoShell.centerXAnchor constraintEqualToAnchor:self.panel.centerXAnchor],
-        [logoShell.widthAnchor constraintEqualToConstant:118],
-        [logoShell.heightAnchor constraintEqualToConstant:118],
+        [logoShell.widthAnchor constraintEqualToConstant:112],
+        [logoShell.heightAnchor constraintEqualToConstant:112],
 
-        [self.videoView.topAnchor constraintEqualToAnchor:logoShell.topAnchor constant:9],
-        [self.videoView.bottomAnchor constraintEqualToAnchor:logoShell.bottomAnchor constant:-9],
-        [self.videoView.leadingAnchor constraintEqualToAnchor:logoShell.leadingAnchor constant:9],
-        [self.videoView.trailingAnchor constraintEqualToAnchor:logoShell.trailingAnchor constant:-9],
+        [self.videoView.topAnchor constraintEqualToAnchor:logoShell.topAnchor constant:8],
+        [self.videoView.bottomAnchor constraintEqualToAnchor:logoShell.bottomAnchor constant:-8],
+        [self.videoView.leadingAnchor constraintEqualToAnchor:logoShell.leadingAnchor constant:8],
+        [self.videoView.trailingAnchor constraintEqualToAnchor:logoShell.trailingAnchor constant:-8],
 
         [self.languageButton.trailingAnchor constraintEqualToAnchor:self.panel.trailingAnchor constant:-18],
         [self.languageButton.centerYAnchor constraintEqualToAnchor:logoShell.centerYAnchor],
@@ -1120,19 +1385,19 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
         [self.titleLabel.leadingAnchor constraintEqualToAnchor:self.panel.leadingAnchor constant:20],
         [self.titleLabel.trailingAnchor constraintEqualToAnchor:self.panel.trailingAnchor constant:-20],
 
-        [self.subtitleLabel.topAnchor constraintEqualToAnchor:self.titleLabel.bottomAnchor constant:6],
+        [self.subtitleLabel.topAnchor constraintEqualToAnchor:self.titleLabel.bottomAnchor constant:5],
         [self.subtitleLabel.leadingAnchor constraintEqualToAnchor:self.panel.leadingAnchor constant:24],
         [self.subtitleLabel.trailingAnchor constraintEqualToAnchor:self.panel.trailingAnchor constant:-24],
 
-        [self.libraryButton.topAnchor constraintEqualToAnchor:self.subtitleLabel.bottomAnchor constant:16],
+        [self.libraryButton.topAnchor constraintEqualToAnchor:self.subtitleLabel.bottomAnchor constant:14],
         [self.libraryButton.leadingAnchor constraintEqualToAnchor:self.panel.leadingAnchor constant:18],
         [self.libraryButton.trailingAnchor constraintEqualToAnchor:self.panel.trailingAnchor constant:-18],
-        [self.libraryButton.heightAnchor constraintEqualToConstant:70],
+        [self.libraryButton.heightAnchor constraintEqualToConstant:64],
 
         [self.helpButton.topAnchor constraintEqualToAnchor:self.libraryButton.bottomAnchor constant:10],
         [self.helpButton.leadingAnchor constraintEqualToAnchor:self.panel.leadingAnchor constant:18],
         [self.helpButton.trailingAnchor constraintEqualToAnchor:self.panel.trailingAnchor constant:-18],
-        [self.helpButton.heightAnchor constraintEqualToConstant:70],
+        [self.helpButton.heightAnchor constraintEqualToConstant:64],
 
         [self.thanksButton.topAnchor constraintEqualToAnchor:self.helpButton.bottomAnchor constant:10],
         [self.thanksButton.leadingAnchor constraintEqualToAnchor:self.panel.leadingAnchor constant:18],
@@ -1142,7 +1407,7 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
         [preference.topAnchor constraintEqualToAnchor:self.thanksButton.bottomAnchor constant:10],
         [preference.leadingAnchor constraintEqualToAnchor:self.panel.leadingAnchor constant:18],
         [preference.trailingAnchor constraintEqualToAnchor:self.panel.trailingAnchor constant:-18],
-        [preference.heightAnchor constraintEqualToConstant:58],
+        [preference.heightAnchor constraintEqualToConstant:56],
 
         [self.hideSwitch.leadingAnchor constraintEqualToAnchor:preference.leadingAnchor constant:14],
         [self.hideSwitch.centerYAnchor constraintEqualToAnchor:preference.centerYAnchor],
@@ -1203,7 +1468,6 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
         self.helpButton.detailLabel.textAlignment = NSTextAlignmentNatural;
         self.preferenceLabel.textAlignment = NSTextAlignmentNatural;
 
-            [UIImage systemImageNamed:rtl ? @"chevron.left" : @"chevron.right"];
         self.libraryButton.chevron.image =
             [UIImage systemImageNamed:rtl ? @"chevron.left" : @"chevron.right"];
         self.helpButton.chevron.image =
@@ -1325,15 +1589,13 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
                            forState:UIControlStateNormal];
 
         if (self.subscribeVisited) {
-            self.thanksButton.backgroundColor =
-                [UIColor colorWithWhite:1.0 alpha:0.09];
-            self.thanksButton.layer.borderColor =
-                [UIColor colorWithWhite:1.0 alpha:0.12].CGColor;
+            self.ctaGradient.opacity = 0.42;
+            self.ctaGlint.opacity = 0.0;
+            self.thanksButton.layer.borderColor = APPIPAIRAQ_PEARL(0.55).CGColor;
         } else {
-            self.thanksButton.backgroundColor =
-                [UIColor colorWithRed:1.0 green:1.0 blue:1.0 alpha:0.34];
-            self.thanksButton.layer.borderColor =
-                [UIColor colorWithRed:0.65 green:0.70 blue:0.78 alpha:0.56].CGColor;
+            self.ctaGradient.opacity = 1.0;
+            self.ctaGlint.opacity = 1.0;
+            self.thanksButton.layer.borderColor = APPIPAIRAQ_PEARL(1.0).CGColor;
         }
     };
 
@@ -1381,7 +1643,7 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
 }
 
 - (void)appipairaqApplicationDidBecomeActive:(NSNotification *)notification {
-    // Resume only if initial playback has not finished.
+    // Resume only if the initial playback has not finished.
     [self.videoView startPlayback];
 
     if (!self.awaitingTelegramReturn) return;
