@@ -49,12 +49,13 @@ jobs:
 
       - name: Validate intro audio and video streams
         run: |
-          command -v ffprobe >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          (command -v ffprobe >/dev/null && command -v ffmpeg >/dev/null) || (sudo apt-get update && sudo apt-get install -y ffmpeg)
           ffprobe -v error -show_streams -of json Resources/appipairaq.mp4 > /tmp/intro-streams.json
           python3 -c 'import json; s=json.load(open("/tmp/intro-streams.json"))["streams"]; print([(x["codec_type"],x["codec_name"]) for x in s]); assert {"video","audio"} <= {x["codec_type"] for x in s}'
       - name: Generate Embedded APPIPAIRAQ Media Header
         run: |
           set -euo pipefail
+          ffmpeg -hide_banner -loglevel error -y -i Resources/appipairaq.mp4 -frames:v 1 -vf scale=360:360 /tmp/appipairaq-first-frame.jpg
           python3 - <<'PYMEDIA'
           import base64
           import hashlib
@@ -62,6 +63,7 @@ jobs:
 
           video = Path("Resources/appipairaq.mp4").read_bytes()
           poster = Path("Resources/appipairaqPoster.jpg").read_bytes()
+          first_frame = Path("/tmp/appipairaq-first-frame.jpg").read_bytes()
 
           assert hashlib.sha256(video).hexdigest() == "15d2fe586a8d96d721707ccd11052c73ff8bbf1df95e4bed31267048ac1818a8", "Incorrect intro video"
           assert hashlib.sha256(poster).hexdigest() == "87dce86004bf5bacec71b712cc4f615eb1d6169ca817f9497cbaf2ea645a5f8b", "Incorrect last-frame poster"
@@ -81,6 +83,7 @@ jobs:
               f.write("#pragma once\n#import <Foundation/Foundation.h>\n\n")
               write_nsstring(f, "EMBEDDED_APPIPAIRAQ_VIDEO_BASE64", video_b64)
               write_nsstring(f, "EMBEDDED_APPIPAIRAQ_POSTER_BASE64", poster_b64)
+              write_nsstring(f, "EMBEDDED_APPIPAIRAQ_FIRST_FRAME_BASE64", base64.b64encode(first_frame).decode("ascii"))
               f.write(f'static const char * const APPIPAIRAQ_VIDEO_SHA256_C = "{video_sha}";\n')
               f.write(f'static const char * const APPIPAIRAQ_POSTER_SHA256_C = "{poster_sha}";\n')
               f.write(f'static const NSUInteger APPIPAIRAQ_VIDEO_BYTE_COUNT = {len(video)};\n')

@@ -85,6 +85,17 @@ static UIImage *AppIpaIraqPreparedPosterImage(void) {
     return poster;
 }
 
+static UIImage *AppIpaIraqFirstFrameImage(void) {
+    static UIImage *firstFrame = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        NSData *data = [[NSData alloc] initWithBase64EncodedString:EMBEDDED_APPIPAIRAQ_FIRST_FRAME_BASE64 options:0];
+        firstFrame = [[UIImage imageWithData:data] retain];
+        [data release];
+    });
+    return firstFrame;
+}
+
 @interface AppIpaIraqVideoView : UIView
 @property (nonatomic, retain) AVPlayer *player;
 @property (nonatomic, retain) AVPlayerLayer *movieLayer;
@@ -106,17 +117,18 @@ static UIImage *AppIpaIraqPreparedPosterImage(void) {
     self = [super initWithFrame:frame];
     if (!self) return nil;
     self.translatesAutoresizingMaskIntoConstraints = NO;
-    self.backgroundColor = UIColor.blackColor;
+    self.backgroundColor = [UIColor colorWithRed:0.84 green:0.81 blue:0.75 alpha:1.0];
     self.clipsToBounds = YES;
     self.layer.cornerRadius = 24.0;
     self.userInteractionEnabled = NO;
     self.posterView = [[[UIImageView alloc] initWithFrame:self.bounds] autorelease];
     self.posterView.userInteractionEnabled = NO;
     self.posterView.contentMode = UIViewContentModeScaleAspectFill;
-    self.posterView.image = AppIpaIraqPreparedPosterImage();
+    self.posterView.image = AppIpaIraqFirstFrameImage() ?: AppIpaIraqPreparedPosterImage();
     self.posterView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-    self.posterView.hidden = YES;
+    self.posterView.hidden = NO;
     [self addSubview:self.posterView];
+    [self preparePlayer];
     return self;
 }
 - (void)layoutSubviews {
@@ -135,7 +147,7 @@ static UIImage *AppIpaIraqPreparedPosterImage(void) {
     self.player = [AVPlayer playerWithPlayerItem:item];
     self.player.muted = NO;
     self.player.volume = 1.0;
-    self.player.automaticallyWaitsToMinimizeStalling = NO;
+    self.player.automaticallyWaitsToMinimizeStalling = YES;
     self.player.actionAtItemEnd = AVPlayerActionAtItemEndPause;
     self.movieLayer = [AVPlayerLayer playerLayerWithPlayer:self.player];
     self.movieLayer.videoGravity = AVLayerVideoGravityResizeAspectFill;
@@ -153,7 +165,7 @@ static UIImage *AppIpaIraqPreparedPosterImage(void) {
         self.previousAudioOptions = session.categoryOptions;
     }
     NSError *error = nil;
-    BOOL configured = [session setCategory:AVAudioSessionCategoryPlayback mode:AVAudioSessionModeDefault options:AVAudioSessionCategoryOptionMixWithOthers error:&error];
+    BOOL configured = [session setCategory:AVAudioSessionCategoryPlayback mode:AVAudioSessionModeMoviePlayback options:0 error:&error];
     if (!configured) {
         NSLog(@"[appipairaq] Audio mix setup: %@", error);
         configured = [session setCategory:AVAudioSessionCategoryPlayback error:&error];
@@ -165,25 +177,46 @@ static UIImage *AppIpaIraqPreparedPosterImage(void) {
     self.player.muted = NO;
     self.player.volume = 1.0;
 }
+- (void)checkPlaybackReadiness:(NSUInteger)attempt {
+    if (self.finished || !self.started) return;
+    AVPlayerItem *item = self.player.currentItem;
+    if (item.status == AVPlayerItemStatusFailed) {
+        [self videoFailed:nil];
+        return;
+    }
+    if (self.movieLayer.readyForDisplay && CMTimeGetSeconds(self.player.currentTime) > 0.0) {
+        self.posterView.hidden = YES;
+        return;
+    }
+    if (attempt >= 100) {
+        NSLog(@"[appipairaq] Intro did not become ready: %@, status=%ld", item.error, (long)item.status);
+        [self videoFailed:nil];
+        return;
+    }
+    if (attempt == 15 || attempt == 40) {
+        [self configureAudio];
+        [self.player playImmediatelyAtRate:1.0];
+    }
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.10 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        [self checkPlaybackReadiness:attempt+1];
+    });
+}
 - (void)startPlayback {
     if (self.finished || !self.window) return;
     if (![self preparePlayer]) { self.posterView.hidden = NO; return; }
-    if (!self.started) {
-        self.started = YES;
-        [self configureAudio];
-        self.posterView.hidden = YES;
-        [self.player seekToTime:kCMTimeZero toleranceBefore:kCMTimeZero toleranceAfter:kCMTimeZero];
-        __block AppIpaIraqVideoView *owner = self;
-        self.playbackObserver = [self.player addPeriodicTimeObserverForInterval:CMTimeMake(1, 10) queue:dispatch_get_main_queue() usingBlock:^(CMTime time) {
-            if (!owner || owner.finished) return;
-            if (owner.player.currentItem.status == AVPlayerItemStatusFailed) {
-                NSLog(@"[appipairaq] Video item failed: %@", owner.player.currentItem.error);
-                [owner videoFailed:nil];
-            }
-        }];
+    if (self.started) {
+        if (self.player.rate == 0.0) {
+            [self configureAudio];
+            [self.player playImmediatelyAtRate:1.0];
+        }
+        return;
     }
+    self.started = YES;
+    [self configureAudio];
+    self.posterView.hidden = NO;
     [self.player playImmediatelyAtRate:1.0];
-    NSLog(@"[appipairaq] Intro start/resume: status=%ld rate=%f", (long)self.player.currentItem.status, self.player.rate);
+    [self checkPlaybackReadiness:0];
+    NSLog(@"[appipairaq] Intro started: status=%ld", (long)self.player.currentItem.status);
 }
 - (void)restoreAudioSession {
     if (!self.ownsAudioSession) return;
@@ -204,6 +237,7 @@ static UIImage *AppIpaIraqPreparedPosterImage(void) {
     self.finished = YES;
     [self.player pause];
     [self removePlaybackObserver];
+    self.posterView.image = AppIpaIraqPreparedPosterImage();
     self.posterView.hidden = NO;
     [self bringSubviewToFront:self.posterView];
     [self restoreAudioSession];
@@ -213,6 +247,7 @@ static UIImage *AppIpaIraqPreparedPosterImage(void) {
     if (![NSThread isMainThread]) { dispatch_async(dispatch_get_main_queue(), ^{ [self videoFailed:notification]; }); return; }
     NSLog(@"[appipairaq] Intro failed: %@ %@", notification.userInfo, self.player.currentItem.error);
     [self stopPlayback];
+    self.posterView.image = AppIpaIraqPreparedPosterImage();
     self.posterView.hidden = NO;
 }
 - (void)stopPlayback {
@@ -937,14 +972,14 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *AppIpaI
     static NSDictionary *table = nil;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-        table = @{
+        table = [@{
             @"ar": @{
                 @"title": @"مرحباً بك في appipairaq",
                 @"subtitle": @"تطبيقات IPA والألعاب المميزة والدعم في مكان واحد.",
                 @"library": @"مكتبة التطبيقات والألعاب",
                 @"help": @"المساعدة & شراء شهادة",
-                @"thanks": @"شكراً 🤍",
-                @"subscribeContinue": @"اشترك ثم تابع الاستخدام 🤍",
+                @"thanks": @"شكراً 🖤",
+                @"subscribeContinue": @"اشترك ثم تابع الاستخدام 🖤",
                 @"dontShow": @"لا تظهر هذه الرسالة مجدداً",
                 @"chooseLanguage": @"اختر اللغة",
                 @"cancel": @"إلغاء"
@@ -954,8 +989,8 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *AppIpaI
                 @"subtitle": @"IPA apps, premium games, and support in one place.",
                 @"library": @"Apps & Games Library",
                 @"help": @"Help & Buy a Certificate",
-                @"thanks": @"Thank you 🤍",
-                @"subscribeContinue": @"Subscribe, then continue 🤍",
+                @"thanks": @"Thank you 🖤",
+                @"subscribeContinue": @"Subscribe, then continue 🖤",
                 @"dontShow": @"Don't show this message again",
                 @"chooseLanguage": @"Choose language",
                 @"cancel": @"Cancel"
@@ -965,8 +1000,8 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *AppIpaI
                 @"subtitle": @"Apps IPA, juegos destacados y soporte en un solo lugar.",
                 @"library": @"Biblioteca de apps y juegos",
                 @"help": @"Ayuda y compra de certificados",
-                @"thanks": @"Gracias 🤍",
-                @"subscribeContinue": @"Suscríbete y continúa 🤍",
+                @"thanks": @"Gracias 🖤",
+                @"subscribeContinue": @"Suscríbete y continúa 🖤",
                 @"dontShow": @"No mostrar este mensaje de nuevo",
                 @"chooseLanguage": @"Elegir idioma",
                 @"cancel": @"Cancelar"
@@ -976,8 +1011,8 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *AppIpaI
                 @"subtitle": @"Applications IPA, jeux premium et assistance au même endroit.",
                 @"library": @"Bibliothèque d’apps et de jeux",
                 @"help": @"Aide et achat de certificat",
-                @"thanks": @"Merci 🤍",
-                @"subscribeContinue": @"Abonnez-vous puis continuez 🤍",
+                @"thanks": @"Merci 🖤",
+                @"subscribeContinue": @"Abonnez-vous puis continuez 🖤",
                 @"dontShow": @"Ne plus afficher ce message",
                 @"chooseLanguage": @"Choisir la langue",
                 @"cancel": @"Annuler"
@@ -987,8 +1022,8 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *AppIpaI
                 @"subtitle": @"IPA-Apps, Premium-Spiele und Support an einem Ort.",
                 @"library": @"App- und Spielebibliothek",
                 @"help": @"Hilfe & Zertifikat kaufen",
-                @"thanks": @"Danke 🤍",
-                @"subscribeContinue": @"Abonnieren und fortfahren 🤍",
+                @"thanks": @"Danke 🖤",
+                @"subscribeContinue": @"Abonnieren und fortfahren 🖤",
                 @"dontShow": @"Diese Nachricht nicht mehr anzeigen",
                 @"chooseLanguage": @"Sprache wählen",
                 @"cancel": @"Abbrechen"
@@ -998,8 +1033,8 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *AppIpaI
                 @"subtitle": @"IPA uygulamaları, özel oyunlar ve destek tek yerde.",
                 @"library": @"Uygulama ve oyun kütüphanesi",
                 @"help": @"Yardım ve sertifika satın al",
-                @"thanks": @"Teşekkürler 🤍",
-                @"subscribeContinue": @"Abone ol ve devam et 🤍",
+                @"thanks": @"Teşekkürler 🖤",
+                @"subscribeContinue": @"Abone ol ve devam et 🖤",
                 @"dontShow": @"Bu mesajı tekrar gösterme",
                 @"chooseLanguage": @"Dil seç",
                 @"cancel": @"İptal"
@@ -1009,8 +1044,8 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *AppIpaI
                 @"subtitle": @"IPA-приложения, премиум-игры и поддержка в одном месте.",
                 @"library": @"Библиотека приложений и игр",
                 @"help": @"Помощь и покупка сертификата",
-                @"thanks": @"Спасибо 🤍",
-                @"subscribeContinue": @"Подпишитесь и продолжите 🤍",
+                @"thanks": @"Спасибо 🖤",
+                @"subscribeContinue": @"Подпишитесь и продолжите 🖤",
                 @"dontShow": @"Больше не показывать это сообщение",
                 @"chooseLanguage": @"Выберите язык",
                 @"cancel": @"Отмена"
@@ -1020,8 +1055,8 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *AppIpaI
                 @"subtitle": @"برنامه‌های IPA، بازی‌های ویژه و پشتیبانی در یک مکان.",
                 @"library": @"کتابخانه برنامه‌ها و بازی‌ها",
                 @"help": @"راهنمایی و خرید گواهی",
-                @"thanks": @"سپاس 🤍",
-                @"subscribeContinue": @"عضو شوید و ادامه دهید 🤍",
+                @"thanks": @"سپاس 🖤",
+                @"subscribeContinue": @"عضو شوید و ادامه دهید 🖤",
                 @"dontShow": @"این پیام دوباره نمایش داده نشود",
                 @"chooseLanguage": @"انتخاب زبان",
                 @"cancel": @"لغو"
@@ -1031,8 +1066,8 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *AppIpaI
                 @"subtitle": @"IPA 应用、精选游戏和支持，一站式获取。",
                 @"library": @"应用与游戏库",
                 @"help": @"帮助与购买证书",
-                @"thanks": @"谢谢 🤍",
-                @"subscribeContinue": @"订阅后继续 🤍",
+                @"thanks": @"谢谢 🖤",
+                @"subscribeContinue": @"订阅后继续 🖤",
                 @"dontShow": @"不再显示此消息",
                 @"chooseLanguage": @"选择语言",
                 @"cancel": @"取消"
@@ -1042,19 +1077,22 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *AppIpaI
                 @"subtitle": @"IPA ऐप्स, चुनिंदा गेम और सहायता एक ही जगह।",
                 @"library": @"ऐप्स और गेम लाइब्रेरी",
                 @"help": @"सहायता और प्रमाणपत्र खरीदें",
-                @"thanks": @"धन्यवाद 🤍",
-                @"subscribeContinue": @"सदस्यता लें और जारी रखें 🤍",
+                @"thanks": @"धन्यवाद 🖤",
+                @"subscribeContinue": @"सदस्यता लें और जारी रखें 🖤",
                 @"dontShow": @"यह संदेश दोबारा न दिखाएँ",
                 @"chooseLanguage": @"भाषा चुनें",
                 @"cancel": @"रद्द करें"
             }
-        };
+        } retain];
     });
     return table;
 }
 
 static NSArray<NSDictionary<NSString *, NSString *> *> *AppIpaIraqLanguageChoices(void) {
-    return @[
+    static NSArray *choices = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+    choices = [@[
         @{@"code": @"ar", @"name": @"العربية", @"short": @"AR"},
         @{@"code": @"en", @"name": @"English", @"short": @"EN"},
         @{@"code": @"es", @"name": @"Español", @"short": @"ES"},
@@ -1065,7 +1103,9 @@ static NSArray<NSDictionary<NSString *, NSString *> *> *AppIpaIraqLanguageChoice
         @{@"code": @"fa", @"name": @"فارسی", @"short": @"FA"},
         @{@"code": @"zh", @"name": @"中文", @"short": @"ZH"},
         @{@"code": @"hi", @"name": @"हिन्दी", @"short": @"HI"}
-    ];
+    ] retain];
+    });
+    return choices;
 }
 
 static BOOL AppIpaIraqLanguageIsRTL(NSString *code) {
@@ -1073,7 +1113,7 @@ static BOOL AppIpaIraqLanguageIsRTL(NSString *code) {
 }
 
 static NSString *AppIpaIraqLocalized(NSString *code, NSString *key) {
-    NSDictionary *language = AppIpaIraqLanguageTable()[code];
+    NSDictionary *language = AppIpaIraqLanguageTable()[code ?: @"ar"];
     if (!language) language = AppIpaIraqLanguageTable()[@"ar"];
     NSString *value = language[key];
     if (!value) value = AppIpaIraqLanguageTable()[@"ar"][key];
@@ -1134,8 +1174,8 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
 - (void)viewDidAppear:(BOOL)animated {
     [super viewDidAppear:animated];
     [self removeHeaderCloseAffordances];
+    [self.videoView startPlayback];
     if (self.panel.alpha < 0.99) [self animateEntrance];
-    else [self.videoView startPlayback];
 }
 
 - (void)viewDidLayoutSubviews {
@@ -1402,8 +1442,9 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
     preference.layer.borderColor = APPIPAIRAQ_PEARL(0.70).CGColor;
     [self.panel addSubview:preference];
 
-    UIImageView *eye =
-        [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"eye.slash.fill"]];
+    UIImageSymbolConfiguration *eyeConfig = [UIImageSymbolConfiguration configurationWithPointSize:19 weight:UIImageSymbolWeightMedium];
+    UIImageView *eye = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"eye.slash" withConfiguration:eyeConfig]];
+    eye.contentMode = UIViewContentModeScaleAspectFit;
     eye.translatesAutoresizingMaskIntoConstraints = NO;
     eye.tintColor = [UIColor colorWithWhite:0.30 alpha:1.0];
     [preference addSubview:eye];
@@ -1502,8 +1543,8 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
 
         [eye.trailingAnchor constraintEqualToAnchor:preference.trailingAnchor constant:-14],
         [eye.centerYAnchor constraintEqualToAnchor:preference.centerYAnchor],
-        [eye.widthAnchor constraintEqualToConstant:20],
-        [eye.heightAnchor constraintEqualToConstant:20],
+        [eye.widthAnchor constraintEqualToConstant:22],
+        [eye.heightAnchor constraintEqualToConstant:22],
 
         [self.preferenceLabel.trailingAnchor constraintEqualToAnchor:eye.leadingAnchor constant:-9],
         [self.preferenceLabel.centerYAnchor constraintEqualToAnchor:preference.centerYAnchor],
@@ -1689,7 +1730,6 @@ static NSString *AppIpaIraqShortLanguageCode(NSString *code) {
         self.panel.transform = CGAffineTransformIdentity;
     } completion:^(BOOL finished) {
         if (!self.view.window) return;
-        [self.videoView startPlayback];
         [feedback impactOccurred];
 
         CAKeyframeAnimation *floatLogo =
