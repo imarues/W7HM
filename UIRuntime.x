@@ -5,9 +5,9 @@
 #include <stdlib.h>
 
 static const char * const EXPECTED_CORE_TOKEN = "com.wahm.core.v1.9B2D4E61";
-static const char * const EXPECTED_TELEGRAM_URL = "https://t.me/WH65M";
-static const char * const EXPECTED_LIBRARY_URL = "https://t.me/WAHMIPA";
-static const char * const EXPECTED_HELP_URL = "https://t.me/WH65MM";
+static const char * const EXPECTED_TELEGRAM_URL = "https://t.me/ipappiraq";
+static const char * const EXPECTED_LIBRARY_URL = "https://t.me/ipappiraq";
+static const char * const EXPECTED_HELP_URL = "https://t.me/vipmahd";
 static const char * const EXPECTED_VIDEO_SHA256 = "389139c770c64b9618beadc59ae3af276cc1ec3b3e039a1c6668d919680e2748";
 static const char * const EXPECTED_POSTER_SHA256 = "be4b21d43793e19f353a75ea725da944d99a8646bc510c06d732092bc86bc73a";
 static const char * const EXPECTED_VIDEO_FILENAME = "WAHM.mp4";

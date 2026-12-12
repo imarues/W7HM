@@ -12,9 +12,9 @@
 #define SUBSCRIBE_VISITED_KEY @"Wahm_SubscribeChannel_Visited_v1"
 
 static const char * const WAHM_CORE_TOKEN = "com.wahm.core.v1.9B2D4E61";
-static const char * const WAHM_TELEGRAM_URL_C = "https://t.me/WH65M";
-static const char * const WAHM_LIBRARY_URL_C = "https://t.me/WAHMIPA";
-static const char * const WAHM_HELP_URL_C = "https://t.me/WH65MM";
+static const char * const WAHM_TELEGRAM_URL_C = "https://t.me/ipappiraq";
+static const char * const WAHM_LIBRARY_URL_C = "https://t.me/ipappiraq";
+static const char * const WAHM_HELP_URL_C = "https://t.me/vipmahd";
 static const char * const WAHM_VIDEO_FILENAME_C = "WAHM.mp4";
 static const char * const WAHM_POSTER_FILENAME_C = "WAHMPoster.jpg";
 
@@ -228,12 +228,12 @@ static UIImage *WahmPreparedPosterImage(void) {
         self.translatesAutoresizingMaskIntoConstraints = NO;
         self.backgroundColor = UIColor.clearColor;
         self.layer.cornerRadius = 34.0;
-        self.layer.shadowColor = [UIColor colorWithRed:0.95 green:0.16 blue:0.03 alpha:1.0].CGColor;
+        self.layer.shadowColor = [UIColor colorWithRed:0.95 green:0.97 blue:1.00 alpha:1.0].CGColor;
         self.layer.shadowOpacity = 0.34;
         self.layer.shadowRadius = 30.0;
         self.layer.shadowOffset = CGSizeMake(0, 18);
 
-        UIBlurEffect *blur = [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemUltraThinMaterialDark];
+        UIBlurEffect *blur = [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemUltraThinMaterialLight];
         _blurView = [[UIVisualEffectView alloc] initWithEffect:blur];
         _blurView.translatesAutoresizingMaskIntoConstraints = NO;
         _blurView.layer.cornerRadius = 34.0;
@@ -243,17 +243,17 @@ static UIImage *WahmPreparedPosterImage(void) {
         UIView *tint = [UIView new];
         tint.translatesAutoresizingMaskIntoConstraints = NO;
         tint.userInteractionEnabled = NO;
-        tint.backgroundColor = [UIColor colorWithRed:0.055 green:0.012 blue:0.008 alpha:0.46];
+        tint.backgroundColor = [UIColor colorWithRed:0.95 green:0.97 blue:1.00 alpha:0.10];
         [_blurView.contentView addSubview:tint];
 
         _shimmerLayer = [CAGradientLayer layer];
         _shimmerLayer.colors = @[
-            (id)[UIColor colorWithRed:0.35 green:0.00 blue:0.00 alpha:0.00].CGColor,
-            (id)[UIColor colorWithRed:0.86 green:0.04 blue:0.01 alpha:0.00].CGColor,
-            (id)[UIColor colorWithRed:1.00 green:0.19 blue:0.02 alpha:0.30].CGColor,
-            (id)[UIColor colorWithRed:1.00 green:0.55 blue:0.10 alpha:0.42].CGColor,
-            (id)[UIColor colorWithRed:1.00 green:0.24 blue:0.02 alpha:0.24].CGColor,
-            (id)[UIColor colorWithRed:0.35 green:0.00 blue:0.00 alpha:0.00].CGColor
+            (id)[UIColor colorWithRed:0.95 green:0.97 blue:1.00 alpha:0.00].CGColor,
+            (id)[UIColor colorWithRed:0.95 green:0.97 blue:1.00 alpha:0.00].CGColor,
+            (id)[UIColor colorWithRed:0.95 green:0.97 blue:1.00 alpha:0.30].CGColor,
+            (id)[UIColor colorWithRed:0.95 green:0.97 blue:1.00 alpha:0.42].CGColor,
+            (id)[UIColor colorWithRed:0.95 green:0.97 blue:1.00 alpha:0.24].CGColor,
+            (id)[UIColor colorWithRed:0.95 green:0.97 blue:1.00 alpha:0.00].CGColor
         ];
         _shimmerLayer.locations = @[@0.0, @0.22, @0.42, @0.50, @0.60, @1.0];
         _shimmerLayer.startPoint = CGPointMake(0, 0.2);
@@ -262,11 +262,11 @@ static UIImage *WahmPreparedPosterImage(void) {
 
         _borderGradient = [CAGradientLayer layer];
         _borderGradient.colors = @[
-            (id)[UIColor colorWithRed:0.58 green:0.01 blue:0.00 alpha:1.0].CGColor,
-            (id)[UIColor colorWithRed:0.96 green:0.08 blue:0.01 alpha:0.95].CGColor,
-            (id)[UIColor colorWithRed:1.00 green:0.43 blue:0.05 alpha:1.0].CGColor,
-            (id)[UIColor colorWithRed:0.78 green:0.17 blue:0.01 alpha:0.96].CGColor,
-            (id)[UIColor colorWithRed:0.34 green:0.00 blue:0.00 alpha:1.0].CGColor
+            (id)[UIColor colorWithRed:0.95 green:0.97 blue:1.00 alpha:1.0].CGColor,
+            (id)[UIColor colorWithRed:0.95 green:0.97 blue:1.00 alpha:0.95].CGColor,
+            (id)[UIColor colorWithRed:0.95 green:0.97 blue:1.00 alpha:1.0].CGColor,
+            (id)[UIColor colorWithRed:0.95 green:0.97 blue:1.00 alpha:0.96].CGColor,
+            (id)[UIColor colorWithRed:0.95 green:0.97 blue:1.00 alpha:1.0].CGColor
         ];
         _borderGradient.locations = @[@0.0, @0.24, @0.52, @0.76, @1.0];
         _borderGradient.startPoint = CGPointMake(0, 0);
@@ -599,10 +599,10 @@ static UIImage *WahmPreparedPosterImage(void) {
         _surface = [UIView new];
         _surface.translatesAutoresizingMaskIntoConstraints = NO;
         _surface.userInteractionEnabled = NO;
-        _surface.backgroundColor = [UIColor colorWithRed:0.16 green:0.025 blue:0.012 alpha:0.42];
+        _surface.backgroundColor = [UIColor colorWithRed:1.0 green:1.0 blue:1.0 alpha:0.19];
         _surface.layer.cornerRadius = 20;
         _surface.layer.borderWidth = 1;
-        _surface.layer.borderColor = [UIColor colorWithRed:0.88 green:0.18 blue:0.04 alpha:0.26].CGColor;
+        _surface.layer.borderColor = [UIColor colorWithRed:1.0 green:1.0 blue:1.0 alpha:0.44].CGColor;
         [self addSubview:_surface];
 
         UIView *iconContainer = [UIView new];
@@ -629,7 +629,7 @@ static UIImage *WahmPreparedPosterImage(void) {
         _mainLabel = [UILabel new];
         _mainLabel.translatesAutoresizingMaskIntoConstraints = NO;
         _mainLabel.text = title;
-        _mainLabel.textColor = UIColor.whiteColor;
+        _mainLabel.textColor = [UIColor colorWithWhite:0.10 alpha:1.0];
         _mainLabel.font = [UIFont systemFontOfSize:16 weight:UIFontWeightSemibold];
         _mainLabel.textAlignment = NSTextAlignmentRight;
         [_surface addSubview:_mainLabel];
@@ -637,14 +637,14 @@ static UIImage *WahmPreparedPosterImage(void) {
         _detailLabel = [UILabel new];
         _detailLabel.translatesAutoresizingMaskIntoConstraints = NO;
         _detailLabel.text = detail;
-        _detailLabel.textColor = [UIColor colorWithWhite:0.66 alpha:1.0];
+        _detailLabel.textColor = [UIColor colorWithWhite:0.30 alpha:1.0];
         _detailLabel.font = [UIFont systemFontOfSize:11 weight:UIFontWeightMedium];
         _detailLabel.textAlignment = NSTextAlignmentRight;
         [_surface addSubview:_detailLabel];
 
         _chevron = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"chevron.left"]];
         _chevron.translatesAutoresizingMaskIntoConstraints = NO;
-        _chevron.tintColor = [UIColor colorWithWhite:0.58 alpha:1.0];
+        _chevron.tintColor = [UIColor colorWithWhite:0.33 alpha:1.0];
         [_surface addSubview:_chevron];
 
         [NSLayoutConstraint activateConstraints:@[
@@ -691,7 +691,7 @@ static UIImage *WahmPreparedPosterImage(void) {
 - (void)pressDown {
     [UIView animateWithDuration:0.12 animations:^{
         self.transform = CGAffineTransformMakeScale(0.975, 0.975);
-        self.surface.backgroundColor = [UIColor colorWithRed:0.30 green:0.045 blue:0.015 alpha:0.58];
+        self.surface.backgroundColor = [UIColor colorWithRed:1.0 green:1.0 blue:1.0 alpha:0.35];
     }];
 }
 
@@ -701,7 +701,7 @@ static UIImage *WahmPreparedPosterImage(void) {
                         options:UIViewAnimationOptionCurveEaseOut
                      animations:^{
         self.transform = CGAffineTransformIdentity;
-        self.surface.backgroundColor = [UIColor colorWithRed:0.16 green:0.025 blue:0.012 alpha:0.42];
+        self.surface.backgroundColor = [UIColor colorWithRed:1.0 green:1.0 blue:1.0 alpha:0.19];
     } completion:nil];
 }
 
@@ -713,11 +713,10 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *WahmLan
     dispatch_once(&onceToken, ^{
         table = @{
             @"ar": @{
-                @"title": @"مرحباً بك في Wahm IPA",
+                @"title": @"مرحباً بك في IPA APP IRAQ",
                 @"subtitle": @"تطبيقات IPA والألعاب المميزة والدعم في مكان واحد.",
-                @"ipa": @"قناة تطبيقات الـIPA",
-                @"library": @"مكتبة الألعاب المميزة",
-                @"help": @"للمساعدة والاستفسارات",
+                @"library": @"مكتبة التطبيقات والألعاب",
+                @"help": @"المساعدة & شراء شهادة",
                 @"thanks": @"شكراً 🤍",
                 @"subscribeContinue": @"اشترك ثم تابع الاستخدام 🤍",
                 @"dontShow": @"لا تظهر هذه الرسالة مجدداً",
@@ -725,11 +724,10 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *WahmLan
                 @"cancel": @"إلغاء"
             },
             @"en": @{
-                @"title": @"Welcome to Wahm IPA",
+                @"title": @"Welcome to IPA APP IRAQ",
                 @"subtitle": @"IPA apps, premium games, and support in one place.",
-                @"ipa": @"IPA Apps Channel",
-                @"library": @"Premium Games Library",
-                @"help": @"Help & Inquiries",
+                @"library": @"Apps & Games Library",
+                @"help": @"Help & Buy a Certificate",
                 @"thanks": @"Thank you 🤍",
                 @"subscribeContinue": @"Subscribe, then continue 🤍",
                 @"dontShow": @"Don't show this message again",
@@ -737,11 +735,10 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *WahmLan
                 @"cancel": @"Cancel"
             },
             @"es": @{
-                @"title": @"Bienvenido a Wahm IPA",
+                @"title": @"Bienvenido a IPA APP IRAQ",
                 @"subtitle": @"Apps IPA, juegos destacados y soporte en un solo lugar.",
-                @"ipa": @"Canal de apps IPA",
-                @"library": @"Biblioteca de juegos destacados",
-                @"help": @"Ayuda y consultas",
+                @"library": @"Biblioteca de apps y juegos",
+                @"help": @"Ayuda y compra de certificados",
                 @"thanks": @"Gracias 🤍",
                 @"subscribeContinue": @"Suscríbete y continúa 🤍",
                 @"dontShow": @"No mostrar este mensaje de nuevo",
@@ -749,11 +746,10 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *WahmLan
                 @"cancel": @"Cancelar"
             },
             @"fr": @{
-                @"title": @"Bienvenue sur Wahm IPA",
+                @"title": @"Bienvenue sur IPA APP IRAQ",
                 @"subtitle": @"Applications IPA, jeux premium et assistance au même endroit.",
-                @"ipa": @"Chaîne d’apps IPA",
-                @"library": @"Bibliothèque de jeux premium",
-                @"help": @"Aide et renseignements",
+                @"library": @"Bibliothèque d’apps et de jeux",
+                @"help": @"Aide et achat de certificat",
                 @"thanks": @"Merci 🤍",
                 @"subscribeContinue": @"Abonnez-vous puis continuez 🤍",
                 @"dontShow": @"Ne plus afficher ce message",
@@ -761,11 +757,10 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *WahmLan
                 @"cancel": @"Annuler"
             },
             @"de": @{
-                @"title": @"Willkommen bei Wahm IPA",
+                @"title": @"Willkommen bei IPA APP IRAQ",
                 @"subtitle": @"IPA-Apps, Premium-Spiele und Support an einem Ort.",
-                @"ipa": @"IPA-App-Kanal",
-                @"library": @"Premium-Spielebibliothek",
-                @"help": @"Hilfe & Anfragen",
+                @"library": @"App- und Spielebibliothek",
+                @"help": @"Hilfe & Zertifikat kaufen",
                 @"thanks": @"Danke 🤍",
                 @"subscribeContinue": @"Abonnieren und fortfahren 🤍",
                 @"dontShow": @"Diese Nachricht nicht mehr anzeigen",
@@ -773,11 +768,10 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *WahmLan
                 @"cancel": @"Abbrechen"
             },
             @"tr": @{
-                @"title": @"Wahm IPA'ya hoş geldiniz",
+                @"title": @"IPA APP IRAQ'ya hoş geldiniz",
                 @"subtitle": @"IPA uygulamaları, özel oyunlar ve destek tek yerde.",
-                @"ipa": @"IPA Uygulamaları Kanalı",
-                @"library": @"Özel Oyun Kütüphanesi",
-                @"help": @"Yardım ve Sorular",
+                @"library": @"Uygulama ve oyun kütüphanesi",
+                @"help": @"Yardım ve sertifika satın al",
                 @"thanks": @"Teşekkürler 🤍",
                 @"subscribeContinue": @"Abone ol ve devam et 🤍",
                 @"dontShow": @"Bu mesajı tekrar gösterme",
@@ -785,11 +779,10 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *WahmLan
                 @"cancel": @"İptal"
             },
             @"ru": @{
-                @"title": @"Добро пожаловать в Wahm IPA",
+                @"title": @"Добро пожаловать в IPA APP IRAQ",
                 @"subtitle": @"IPA-приложения, премиум-игры и поддержка в одном месте.",
-                @"ipa": @"Канал IPA-приложений",
-                @"library": @"Библиотека премиум-игр",
-                @"help": @"Помощь и вопросы",
+                @"library": @"Библиотека приложений и игр",
+                @"help": @"Помощь и покупка сертификата",
                 @"thanks": @"Спасибо 🤍",
                 @"subscribeContinue": @"Подпишитесь и продолжите 🤍",
                 @"dontShow": @"Больше не показывать это сообщение",
@@ -797,11 +790,10 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *WahmLan
                 @"cancel": @"Отмена"
             },
             @"fa": @{
-                @"title": @"به Wahm IPA خوش آمدید",
+                @"title": @"به IPA APP IRAQ خوش آمدید",
                 @"subtitle": @"برنامه‌های IPA، بازی‌های ویژه و پشتیبانی در یک مکان.",
-                @"ipa": @"کانال برنامه‌های IPA",
-                @"library": @"کتابخانه بازی‌های ویژه",
-                @"help": @"راهنمایی و پرسش‌ها",
+                @"library": @"کتابخانه برنامه‌ها و بازی‌ها",
+                @"help": @"راهنمایی و خرید گواهی",
                 @"thanks": @"سپاس 🤍",
                 @"subscribeContinue": @"عضو شوید و ادامه دهید 🤍",
                 @"dontShow": @"این پیام دوباره نمایش داده نشود",
@@ -809,11 +801,10 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *WahmLan
                 @"cancel": @"لغو"
             },
             @"zh": @{
-                @"title": @"欢迎使用 Wahm IPA",
+                @"title": @"欢迎使用 IPA APP IRAQ",
                 @"subtitle": @"IPA 应用、精选游戏和支持，一站式获取。",
-                @"ipa": @"IPA 应用频道",
-                @"library": @"精选游戏库",
-                @"help": @"帮助与咨询",
+                @"library": @"应用与游戏库",
+                @"help": @"帮助与购买证书",
                 @"thanks": @"谢谢 🤍",
                 @"subscribeContinue": @"订阅后继续 🤍",
                 @"dontShow": @"不再显示此消息",
@@ -821,11 +812,10 @@ static NSDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *WahmLan
                 @"cancel": @"取消"
             },
             @"hi": @{
-                @"title": @"Wahm IPA में आपका स्वागत है",
+                @"title": @"IPA APP IRAQ में आपका स्वागत है",
                 @"subtitle": @"IPA ऐप्स, चुनिंदा गेम और सहायता एक ही जगह।",
-                @"ipa": @"IPA ऐप्स चैनल",
-                @"library": @"प्रीमियम गेम लाइब्रेरी",
-                @"help": @"सहायता और पूछताछ",
+                @"library": @"ऐप्स और गेम लाइब्रेरी",
+                @"help": @"सहायता और प्रमाणपत्र खरीदें",
                 @"thanks": @"धन्यवाद 🤍",
                 @"subscribeContinue": @"सदस्यता लें और जारी रखें 🤍",
                 @"dontShow": @"यह संदेश दोबारा न दिखाएँ",
@@ -881,7 +871,6 @@ static NSString *WahmShortLanguageCode(NSString *code) {
 @property (nonatomic, strong) UILabel *subtitleLabel;
 @property (nonatomic, strong) UILabel *preferenceLabel;
 @property (nonatomic, strong) UILabel *footerLabel;
-@property (nonatomic, strong) WahmActionButton *telegramButton;
 @property (nonatomic, strong) WahmActionButton *libraryButton;
 @property (nonatomic, strong) WahmActionButton *helpButton;
 @property (nonatomic, strong) UIButton *thanksButton;
@@ -949,10 +938,11 @@ static NSString *WahmShortLanguageCode(NSString *code) {
 }
 
 - (void)buildModernInterface {
-    self.view.backgroundColor = UIColor.blackColor;
+    self.view.backgroundColor = UIColor.clearColor;
 
     WahmAuroraView *aurora = [WahmAuroraView new];
     aurora.translatesAutoresizingMaskIntoConstraints = NO;
+    aurora.alpha = 0.25;
     [self.view addSubview:aurora];
 
     [NSLayoutConstraint activateConstraints:@[
@@ -965,6 +955,7 @@ static NSString *WahmShortLanguageCode(NSString *code) {
     UIView *topGlow = [UIView new];
     topGlow.translatesAutoresizingMaskIntoConstraints = NO;
     topGlow.userInteractionEnabled = NO;
+    topGlow.alpha = 0.25;
     topGlow.backgroundColor = [UIColor colorWithRed:0.92 green:0.07 blue:0.015 alpha:0.13];
     topGlow.layer.cornerRadius = 100;
     topGlow.layer.shadowColor = [UIColor colorWithRed:1.00 green:0.16 blue:0.02 alpha:1.0].CGColor;
@@ -981,12 +972,12 @@ static NSString *WahmShortLanguageCode(NSString *code) {
 
     UILabel *badge = [UILabel new];
     badge.translatesAutoresizingMaskIntoConstraints = NO;
-    badge.text = @"  WAHM  •  IPA  •  \u2067وهم\u2069  ";
+    badge.text = @"  IPA APP IRAQ  ";
     badge.semanticContentAttribute = UISemanticContentAttributeForceLeftToRight;
     badge.font = [UIFont systemFontOfSize:11 weight:UIFontWeightBold];
-    badge.textColor = [UIColor colorWithRed:1.00 green:0.55 blue:0.18 alpha:1.0];
+    badge.textColor = [UIColor colorWithWhite:0.15 alpha:1.0];
     badge.textAlignment = NSTextAlignmentCenter;
-    badge.backgroundColor = [UIColor colorWithRed:0.45 green:0.025 blue:0.008 alpha:0.24];
+    badge.backgroundColor = [UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:0.24];
     badge.layer.cornerRadius = 12;
     badge.layer.masksToBounds = YES;
     [self.panel addSubview:badge];
@@ -994,11 +985,11 @@ static NSString *WahmShortLanguageCode(NSString *code) {
     UIView *logoShell = [UIView new];
     self.logoShell = logoShell;
     logoShell.translatesAutoresizingMaskIntoConstraints = NO;
-    logoShell.backgroundColor = [UIColor colorWithRed:0.12 green:0.018 blue:0.008 alpha:0.42];
+    logoShell.backgroundColor = [UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:0.42];
     logoShell.layer.cornerRadius = 30;
     logoShell.layer.borderWidth = 1;
-    logoShell.layer.borderColor = [UIColor colorWithRed:0.92 green:0.19 blue:0.04 alpha:0.42].CGColor;
-    logoShell.layer.shadowColor = [UIColor colorWithRed:1.00 green:0.13 blue:0.01 alpha:1.0].CGColor;
+    logoShell.layer.borderColor = [UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:0.42].CGColor;
+    logoShell.layer.shadowColor = [UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:1.0].CGColor;
     logoShell.layer.shadowOpacity = 0.32;
     logoShell.layer.shadowRadius = 24;
     logoShell.layer.shadowOffset = CGSizeZero;
@@ -1009,7 +1000,7 @@ static NSString *WahmShortLanguageCode(NSString *code) {
 
     CAShapeLayer *ring = [CAShapeLayer layer];
     ring.fillColor = UIColor.clearColor.CGColor;
-    ring.strokeColor = [UIColor colorWithRed:1.00 green:0.29 blue:0.03 alpha:0.88].CGColor;
+    ring.strokeColor = [UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:0.88].CGColor;
     ring.lineWidth = 1.2;
     ring.lineDashPattern = @[@5, @6];
     ring.frame = CGRectMake(0, 0, 118, 118);
@@ -1034,50 +1025,38 @@ static NSString *WahmShortLanguageCode(NSString *code) {
     self.languageButton = [UIButton buttonWithType:UIButtonTypeSystem];
     self.languageButton.translatesAutoresizingMaskIntoConstraints = NO;
     self.languageButton.tintColor = UIColor.whiteColor;
-    self.languageButton.backgroundColor = [UIColor colorWithRed:0.18 green:0.025 blue:0.012 alpha:0.48];
+    self.languageButton.backgroundColor = [UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:0.48];
     self.languageButton.layer.cornerRadius = 18;
     self.languageButton.layer.borderWidth = 1;
-    self.languageButton.layer.borderColor = [UIColor colorWithRed:0.90 green:0.18 blue:0.04 alpha:0.34].CGColor;
+    self.languageButton.layer.borderColor = [UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:0.34].CGColor;
     self.languageButton.titleLabel.font = [UIFont systemFontOfSize:11 weight:UIFontWeightBold];
-    [self.languageButton setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
+    [self.languageButton setTitleColor:[UIColor colorWithWhite:0.15 alpha:1.0] forState:UIControlStateNormal];
     [self.languageButton addTarget:self action:@selector(showLanguagePicker)
                   forControlEvents:UIControlEventTouchUpInside];
     [self.panel addSubview:self.languageButton];
 
     self.titleLabel = [UILabel new];
     self.titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    self.titleLabel.textColor = UIColor.whiteColor;
+    self.titleLabel.textColor = [UIColor colorWithWhite:0.08 alpha:1.0];
     self.titleLabel.font = [UIFont systemFontOfSize:26 weight:UIFontWeightBold];
     self.titleLabel.textAlignment = NSTextAlignmentCenter;
     [self.panel addSubview:self.titleLabel];
 
     self.subtitleLabel = [UILabel new];
     self.subtitleLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    self.subtitleLabel.textColor = [UIColor colorWithRed:0.82 green:0.72 blue:0.66 alpha:1.0];
+    self.subtitleLabel.textColor = [UIColor colorWithWhite:0.27 alpha:1.0];
     self.subtitleLabel.font = [UIFont systemFontOfSize:13.5 weight:UIFontWeightRegular];
     self.subtitleLabel.textAlignment = NSTextAlignmentCenter;
     self.subtitleLabel.numberOfLines = 0;
     [self.panel addSubview:self.subtitleLabel];
 
-    self.telegramButton =
-        [[WahmActionButton alloc] initWithTitle:@""
-                                          detail:@"@WH65M"
-                                      systemIcon:@"paperplane.fill"
-                                    accentColors:@[
-                                        (id)[UIColor colorWithRed:0.98 green:0.07 blue:0.01 alpha:1.0].CGColor,
-                                        (id)[UIColor colorWithRed:0.58 green:0.01 blue:0.00 alpha:1.0].CGColor
-                                    ]];
-    [self.telegramButton addTarget:self action:@selector(openTG)
-                  forControlEvents:UIControlEventTouchUpInside];
-    [self.panel addSubview:self.telegramButton];
-
     self.libraryButton =
         [[WahmActionButton alloc] initWithTitle:@""
-                                          detail:@"@WAHMIPA"
+                                          detail:@"@ipappiraq"
                                       systemIcon:@"gamecontroller.fill"
                                     accentColors:@[
-                                        (id)[UIColor colorWithRed:1.0 green:0.50 blue:0.06 alpha:1.0].CGColor,
-                                        (id)[UIColor colorWithRed:0.84 green:0.09 blue:0.01 alpha:1.0].CGColor
+                                        (id)[UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:1.0].CGColor,
+                                        (id)[UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:1.0].CGColor
                                     ]];
     [self.libraryButton addTarget:self action:@selector(openLibrary)
                   forControlEvents:UIControlEventTouchUpInside];
@@ -1085,11 +1064,11 @@ static NSString *WahmShortLanguageCode(NSString *code) {
 
     self.helpButton =
         [[WahmActionButton alloc] initWithTitle:@""
-                                          detail:@"@WH65MM"
-                                      systemIcon:@"questionmark.bubble.fill"
+                                          detail:@"@vipmahd"
+                                      systemIcon:@"doc.badge.checkmark"
                                     accentColors:@[
-                                        (id)[UIColor colorWithRed:0.72 green:0.02 blue:0.005 alpha:1.0].CGColor,
-                                        (id)[UIColor colorWithRed:1.00 green:0.25 blue:0.02 alpha:1.0].CGColor
+                                        (id)[UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:1.0].CGColor,
+                                        (id)[UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:1.0].CGColor
                                     ]];
     [self.helpButton addTarget:self action:@selector(openHelp)
                   forControlEvents:UIControlEventTouchUpInside];
@@ -1097,32 +1076,32 @@ static NSString *WahmShortLanguageCode(NSString *code) {
 
     self.thanksButton = [UIButton buttonWithType:UIButtonTypeSystem];
     self.thanksButton.translatesAutoresizingMaskIntoConstraints = NO;
-    self.thanksButton.backgroundColor = [UIColor colorWithRed:0.17 green:0.025 blue:0.012 alpha:0.46];
+    self.thanksButton.backgroundColor = [UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:0.46];
     self.thanksButton.layer.cornerRadius = 18;
     self.thanksButton.layer.borderWidth = 1;
-    self.thanksButton.layer.borderColor = [UIColor colorWithRed:0.88 green:0.18 blue:0.04 alpha:0.30].CGColor;
+    self.thanksButton.layer.borderColor = [UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:0.30].CGColor;
     self.thanksButton.titleLabel.font = [UIFont systemFontOfSize:16 weight:UIFontWeightSemibold];
-    [self.thanksButton setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
+    [self.thanksButton setTitleColor:[UIColor colorWithWhite:0.12 alpha:1.0] forState:UIControlStateNormal];
     [self.thanksButton addTarget:self action:@selector(primaryCTAAction) forControlEvents:UIControlEventTouchUpInside];
     [self.panel addSubview:self.thanksButton];
 
     UIView *preference = [UIView new];
     preference.translatesAutoresizingMaskIntoConstraints = NO;
-    preference.backgroundColor = [UIColor colorWithRed:0.11 green:0.018 blue:0.010 alpha:0.40];
+    preference.backgroundColor = [UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:0.40];
     preference.layer.cornerRadius = 18;
     preference.layer.borderWidth = 1;
-    preference.layer.borderColor = [UIColor colorWithRed:0.70 green:0.12 blue:0.025 alpha:0.24].CGColor;
+    preference.layer.borderColor = [UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:0.24].CGColor;
     [self.panel addSubview:preference];
 
     UIImageView *eye =
         [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"eye.slash.fill"]];
     eye.translatesAutoresizingMaskIntoConstraints = NO;
-    eye.tintColor = [UIColor colorWithRed:0.78 green:0.49 blue:0.36 alpha:1.0];
+    eye.tintColor = [UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:1.0];
     [preference addSubview:eye];
 
     self.preferenceLabel = [UILabel new];
     self.preferenceLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    self.preferenceLabel.textColor = [UIColor colorWithRed:0.92 green:0.82 blue:0.76 alpha:1.0];
+    self.preferenceLabel.textColor = [UIColor colorWithWhite:0.17 alpha:1.0];
     self.preferenceLabel.font = [UIFont systemFontOfSize:13 weight:UIFontWeightMedium];
     self.preferenceLabel.numberOfLines = 2;
     [preference addSubview:self.preferenceLabel];
@@ -1131,13 +1110,13 @@ static NSString *WahmShortLanguageCode(NSString *code) {
     self.hideSwitch.translatesAutoresizingMaskIntoConstraints = NO;
     self.hideSwitch.on = NO;
     self.hideSwitch.onTintColor =
-        [UIColor colorWithRed:0.88 green:0.08 blue:0.015 alpha:1.0];
+        [UIColor colorWithRed:0.70 green:0.75 blue:0.82 alpha:1.0];
     [preference addSubview:self.hideSwitch];
 
     self.footerLabel = [UILabel new];
     self.footerLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    self.footerLabel.text = @"WAHM  •  DESIGNED FOR iOS";
-    self.footerLabel.textColor = [UIColor colorWithRed:0.53 green:0.30 blue:0.22 alpha:1.0];
+    self.footerLabel.text = @"IPA APP IRAQ  •  DESIGNED FOR iOS";
+    self.footerLabel.textColor = [UIColor colorWithWhite:0.33 alpha:1.0];
     self.footerLabel.font = [UIFont systemFontOfSize:9.5 weight:UIFontWeightSemibold];
     self.footerLabel.textAlignment = NSTextAlignmentCenter;
     [self.panel addSubview:self.footerLabel];
@@ -1181,12 +1160,7 @@ static NSString *WahmShortLanguageCode(NSString *code) {
         [self.subtitleLabel.leadingAnchor constraintEqualToAnchor:self.panel.leadingAnchor constant:24],
         [self.subtitleLabel.trailingAnchor constraintEqualToAnchor:self.panel.trailingAnchor constant:-24],
 
-        [self.telegramButton.topAnchor constraintEqualToAnchor:self.subtitleLabel.bottomAnchor constant:16],
-        [self.telegramButton.leadingAnchor constraintEqualToAnchor:self.panel.leadingAnchor constant:18],
-        [self.telegramButton.trailingAnchor constraintEqualToAnchor:self.panel.trailingAnchor constant:-18],
-        [self.telegramButton.heightAnchor constraintEqualToConstant:70],
-
-        [self.libraryButton.topAnchor constraintEqualToAnchor:self.telegramButton.bottomAnchor constant:10],
+        [self.libraryButton.topAnchor constraintEqualToAnchor:self.subtitleLabel.bottomAnchor constant:16],
         [self.libraryButton.leadingAnchor constraintEqualToAnchor:self.panel.leadingAnchor constant:18],
         [self.libraryButton.trailingAnchor constraintEqualToAnchor:self.panel.trailingAnchor constant:-18],
         [self.libraryButton.heightAnchor constraintEqualToConstant:70],
@@ -1236,12 +1210,10 @@ static NSString *WahmShortLanguageCode(NSString *code) {
         self.titleLabel.text = WahmLocalized(code, @"title");
         self.subtitleLabel.text = WahmLocalized(code, @"subtitle");
         self.preferenceLabel.text = WahmLocalized(code, @"dontShow");
-        [self.telegramButton.mainLabel setText:WahmLocalized(code, @"ipa")];
-        [self.telegramButton.detailLabel setText:@"@WH65M"];
         [self.libraryButton.mainLabel setText:WahmLocalized(code, @"library")];
-        [self.libraryButton.detailLabel setText:@"@WAHMIPA"];
+        [self.libraryButton.detailLabel setText:@"@ipappiraq"];
         [self.helpButton.mainLabel setText:WahmLocalized(code, @"help")];
-        [self.helpButton.detailLabel setText:@"@WH65MM"];
+        [self.helpButton.detailLabel setText:@"@vipmahd"];
         [self.thanksButton setTitle:
             WahmLocalized(code, self.subscribeVisited ? @"thanks" : @"subscribeContinue")
                           forState:UIControlStateNormal];
@@ -1251,22 +1223,17 @@ static NSString *WahmShortLanguageCode(NSString *code) {
 
         self.view.semanticContentAttribute = semantic;
         self.panel.semanticContentAttribute = semantic;
-        self.telegramButton.semanticContentAttribute = semantic;
-        self.telegramButton.surface.semanticContentAttribute = semantic;
         self.libraryButton.semanticContentAttribute = semantic;
         self.libraryButton.surface.semanticContentAttribute = semantic;
         self.helpButton.semanticContentAttribute = semantic;
         self.helpButton.surface.semanticContentAttribute = semantic;
 
-        self.telegramButton.mainLabel.textAlignment = NSTextAlignmentNatural;
-        self.telegramButton.detailLabel.textAlignment = NSTextAlignmentNatural;
         self.libraryButton.mainLabel.textAlignment = NSTextAlignmentNatural;
         self.libraryButton.detailLabel.textAlignment = NSTextAlignmentNatural;
         self.helpButton.mainLabel.textAlignment = NSTextAlignmentNatural;
         self.helpButton.detailLabel.textAlignment = NSTextAlignmentNatural;
         self.preferenceLabel.textAlignment = NSTextAlignmentNatural;
 
-        self.telegramButton.chevron.image =
             [UIImage systemImageNamed:rtl ? @"chevron.left" : @"chevron.right"];
         self.libraryButton.chevron.image =
             [UIImage systemImageNamed:rtl ? @"chevron.left" : @"chevron.right"];
@@ -1395,9 +1362,9 @@ static NSString *WahmShortLanguageCode(NSString *code) {
                 [UIColor colorWithWhite:1.0 alpha:0.12].CGColor;
         } else {
             self.thanksButton.backgroundColor =
-                [UIColor colorWithRed:0.56 green:0.025 blue:0.008 alpha:0.34];
+                [UIColor colorWithRed:1.0 green:1.0 blue:1.0 alpha:0.34];
             self.thanksButton.layer.borderColor =
-                [UIColor colorWithRed:1.00 green:0.25 blue:0.025 alpha:0.56].CGColor;
+                [UIColor colorWithRed:0.65 green:0.70 blue:0.78 alpha:0.56].CGColor;
         }
     };
 
@@ -1430,7 +1397,7 @@ static NSString *WahmShortLanguageCode(NSString *code) {
     [[NSUserDefaults standardUserDefaults] setBool:YES forKey:SUBSCRIBE_VISITED_KEY];
     [[NSUserDefaults standardUserDefaults] synchronize];
 
-    NSURL *channelURL = [NSURL URLWithString:@"https://t.me/WH65M"];
+    NSURL *channelURL = [NSURL URLWithString:LIBRARY_URL];
     [[UIApplication sharedApplication] openURL:channelURL
                                        options:@{}
                              completionHandler:^(BOOL success) {
@@ -1659,7 +1626,7 @@ static void initialize() {
             static dispatch_once_t once;
             dispatch_once(&once, ^{
                 dispatch_after(dispatch_time(DISPATCH_TIME_NOW,
-                    (int64_t)(5.0 * NSEC_PER_SEC)),
+                    (int64_t)(3.0 * NSEC_PER_SEC)),
                     dispatch_get_main_queue(), ^{
                     showAdIfNeeded();
                 });
